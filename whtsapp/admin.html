@@ -417,6 +417,51 @@
                 <p style="font-size:12px;color:#6b7280;margin-bottom:0;">The API key is stored as a hash and shown only once when generated. Keep it private.</p>
             </section>
 
+            <section style="margin-top:16px;padding:16px;border:1px solid #bfdbfe;border-radius:10px;background:#f0f7ff;">
+                <div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap;">
+                    <div>
+                        <h3 style="margin:0 0 4px;color:#123b68;">Tenant Web Push</h3>
+                        <p style="font-size:12px;color:#52677f;margin:0;">Use this client's own domain and shared VBO Connect wallet.</p>
+                    </div>
+                    <label style="display:flex;align-items:center;gap:8px;min-height:32px;">
+                        <input type="checkbox" id="editPushEnabled">
+                        <strong>Enable</strong>
+                    </label>
+                </div>
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:14px;">
+                    <label>Allowed HTTPS origin
+                        <input id="editPushOrigin" type="url" placeholder="https://client.example" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                    <label>Notification brand name
+                        <input id="editPushDisplayName" maxlength="80" placeholder="Client name" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                    <label>Default click URL
+                        <input id="editPushClickUrl" type="url" placeholder="https://client.example/app/" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                    <label>Icon URL
+                        <input id="editPushIconUrl" type="url" placeholder="https://client.example/icon-192.png" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                    <label>Badge URL
+                        <input id="editPushBadgeUrl" type="url" placeholder="https://client.example/badge-96.png" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                    <label>Billing mode
+                        <select id="editPushBillingMode" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                            <option value="disabled">Disabled</option>
+                            <option value="shadow">Shadow / report only</option>
+                            <option value="enforced">Enforced (controlled activation)</option>
+                        </select>
+                    </label>
+                    <label>Monthly free notifications (logical sends)
+                        <input id="editPushFreeQuota" type="number" min="0" max="1000000000" step="1" value="0" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                    <label>Rate after quota (INR)
+                        <input id="editPushRateInr" inputmode="decimal" placeholder="0.00" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                    </label>
+                </div>
+                <p id="editPushState" role="status" aria-live="polite" style="font-size:12px;color:#52677f;margin:12px 0 0;">No push settings configured.</p>
+                <p style="font-size:12px;color:#52677f;margin:5px 0 0;">Start new clients in Shadow mode. Enforced billing is a separate controlled activation checkpoint.</p>
+            </section>
+
             <div style="display:flex;justify-content:flex-end;gap:10px;margin-top:24px;">
                 <button type="button" id="cancelEditClient" class="refresh-button">Cancel</button>
                 <button type="submit" class="refresh-button" id="saveClientChanges">Save Changes</button>
@@ -755,7 +800,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/admin.js?v=20261122-meta-diagnostics"></script>
+<script src="js/admin.js?v=20261204-tenant-push-admin"></script>
 <script src="js/admin-analytics.js"></script>
 <script>
 document.getElementById("adminLogoutButton")?.addEventListener("click", function() {
@@ -800,8 +845,6 @@ document.addEventListener("keydown", function(event) {
 </script>
 </body>
 </html>
-
-
 
 
 

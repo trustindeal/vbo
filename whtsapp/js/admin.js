@@ -1089,6 +1089,48 @@ document.addEventListener("input", function (event) {
 (function () {
     const editApiBase = "https://app.vbo.co.in/api/v1";
 
+    function paiseToInr(value) {
+        const paise = Number.isSafeInteger(Number(value)) ? Number(value) : 0;
+        return (paise / 100).toFixed(2);
+    }
+
+    function inrToPaise(value) {
+        const clean = String(value || "").trim();
+        if (!/^\d+(?:\.\d{1,2})?$/.test(clean)) {
+            throw new Error("Push rate must be a non-negative INR amount with at most 2 decimals.");
+        }
+        const parts = clean.split(".");
+        const paise = Number(parts[0]) * 100 + Number((parts[1] || "").padEnd(2, "0"));
+        if (!Number.isSafeInteger(paise)) throw new Error("Push rate is too large.");
+        return paise;
+    }
+
+    function pushStateText(push) {
+        const states = {
+            disabled: "Push API is disabled for this client.",
+            configured_blocked: "Configuration saved; sending stays blocked until Shadow mode is selected.",
+            waiting_api_enable: "Enable the client API before server-to-server Push can be used.",
+            waiting_api_key: "Generate a client API key before server-to-server Push can be used.",
+            waiting_scope: "Push API scope is not active; save the client configuration again.",
+            waiting_authority: "Configuration is saved, but this client still needs approved Push authority activation.",
+            authority_out_of_sync: "Saved settings and runtime authority differ. Save again before testing.",
+            authority_unavailable: "Push authority is temporarily unavailable. Do not test until the server is checked.",
+            shadow_ready: "Shadow mode is active: usage is measured without wallet deduction.",
+            enforced_configured: "Enforced billing is configured; production activation remains a separate controlled checkpoint.",
+            enforced_ready: "Enforced billing authority is active."
+        };
+        let message = states[push.configuration_state] || "Push configuration status is unavailable.";
+        if (push.authority_active && push.usage_period) {
+            const used = Number(push.used_notifications || 0);
+            const pending = Number(push.pending_notifications || 0);
+            const remaining = Number(push.free_remaining || 0);
+            message += " " + push.usage_period + ": " + used + " sent" +
+                (pending ? ", " + pending + " pending" : "") +
+                ", " + remaining + " free remaining.";
+        }
+        return message;
+    }
+
     async function editClient(clientName) {
         const token = localStorage.getItem("vbonotif_admin_token");
 
@@ -1108,6 +1150,16 @@ document.addEventListener("input", function (event) {
 
             if (!response.ok || !data.success) {
                 throw new Error(data.detail || "Could not load client");
+            }
+
+            const pushResponse = await fetch(
+                editApiBase + "/whatsapp/admin/clients/" +
+                encodeURIComponent(clientName) + "/push-settings",
+                { headers: { "Authorization": "Bearer " + token } }
+            );
+            const pushData = await pushResponse.json();
+            if (!pushResponse.ok || !pushData.success) {
+                throw new Error(pushData.detail || "Could not load tenant push settings");
             }
 
             const client = data.client || {};
@@ -1151,6 +1203,17 @@ document.addEventListener("input", function (event) {
             if (apiKeyState) apiKeyState.textContent = apiSettings.key_configured ? "Key configured (hidden)" : "No API key generated";
             const apiKeyReveal = document.getElementById("generatedApiKeyNotice");
             if (apiKeyReveal) { apiKeyReveal.style.display = "none"; apiKeyReveal.textContent = ""; }
+            const push = pushData.push_settings || {};
+            document.getElementById("editPushEnabled").checked = push.enabled === true;
+            document.getElementById("editPushOrigin").value = push.allowed_origin || "";
+            document.getElementById("editPushDisplayName").value = push.display_name || "";
+            document.getElementById("editPushClickUrl").value = push.default_click_url || "";
+            document.getElementById("editPushIconUrl").value = push.icon_url || "";
+            document.getElementById("editPushBadgeUrl").value = push.badge_url || "";
+            document.getElementById("editPushBillingMode").value = push.billing_mode || "disabled";
+            document.getElementById("editPushFreeQuota").value = Number(push.monthly_free_quota || 0);
+            document.getElementById("editPushRateInr").value = paiseToInr(push.rate_paise);
+            document.getElementById("editPushState").textContent = pushStateText(push);
 
             document.getElementById("editClientModal").style.display = "flex";
 
@@ -1192,6 +1255,14 @@ document.addEventListener("input", function (event) {
 
         if (!await window.VBOUI.confirm("Save changes for " + clientName + "?")) return;
 
+        let pushRatePaise;
+        try {
+            pushRatePaise = inrToPaise(document.getElementById("editPushRateInr").value || "0");
+        } catch (error) {
+            alert(error.message);
+            return;
+        }
+
         const button = document.getElementById("saveClientChanges");
         if (button) {
             button.disabled = true;
@@ -1230,7 +1301,28 @@ document.addEventListener("input", function (event) {
             if (!apiSettingsResponse.ok || !apiSettingsData.success) {
                 throw new Error(apiSettingsData.detail || "API settings could not be saved. Other client changes may already be saved.");
             }
-            alert("Client and API settings saved successfully.");
+
+            const pushSettingsResponse = await fetch(
+                editApiBase + "/whatsapp/admin/clients/" + encodeURIComponent(clientName) + "/push-settings",
+                { method: "PUT", headers: { "Authorization": "Bearer " + token, "Content-Type": "application/json" },
+                  body: JSON.stringify({
+                    enabled: document.getElementById("editPushEnabled").checked,
+                    allowed_origin: document.getElementById("editPushOrigin").value.trim(),
+                    display_name: document.getElementById("editPushDisplayName").value.trim(),
+                    default_click_url: document.getElementById("editPushClickUrl").value.trim(),
+                    icon_url: document.getElementById("editPushIconUrl").value.trim(),
+                    badge_url: document.getElementById("editPushBadgeUrl").value.trim(),
+                    billing_mode: document.getElementById("editPushBillingMode").value,
+                    monthly_free_quota: Number(document.getElementById("editPushFreeQuota").value || 0),
+                    rate_paise: pushRatePaise
+                  }) }
+            );
+            const pushSettingsData = await pushSettingsResponse.json();
+            if (!pushSettingsResponse.ok || !pushSettingsData.success) {
+                throw new Error(pushSettingsData.detail || "Tenant push settings could not be saved. Other client changes may already be saved.");
+            }
+            document.getElementById("editPushState").textContent = pushStateText(pushSettingsData.push_settings || {});
+            alert("Client, API and tenant push settings saved successfully.");
             document.getElementById("editClientModal").style.display = "none";
 
             if (typeof loadAdminClients === "function") {

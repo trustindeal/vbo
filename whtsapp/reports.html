@@ -6,7 +6,7 @@
     <title>VBO Connect - Reports</title>
     <link rel="stylesheet" href="css/wallet.css">
     <link rel="stylesheet" href="css/ui-improvements.css">
-    <link rel="stylesheet" href="css/reports.css?v=20261122-ledger1">
+    <link rel="stylesheet" href="css/reports.css?v=20261204-push-report1">
 </head>
 <body>
 <div class="app">
@@ -42,6 +42,51 @@
 
         <section class="reports-content">
             <div id="reportNotice" class="report-notice" role="status">Loading reports...</div>
+
+            <section class="push-report-panel" aria-labelledby="pushReportTitle">
+                <div class="push-report-heading">
+                    <div>
+                        <span class="push-report-kicker">Web Push</span>
+                        <h2 id="pushReportTitle">Notification delivery reports</h2>
+                        <p>Notification-wise billing and privacy-safe device delivery status.</p>
+                    </div>
+                    <button id="refreshPushReports" class="report-button secondary" type="button">Refresh push report</button>
+                </div>
+                <div id="pushReportSummary" class="push-report-summary" aria-live="polite">
+                    <article><span>Monthly quota</span><strong id="pushQuotaReport">—</strong></article>
+                    <article><span>Paid rate</span><strong id="pushRateReport">—</strong></article>
+                    <article><span>Notifications</span><strong id="pushLogicalReport">—</strong></article>
+                    <article><span>Active devices</span><strong id="pushDevicesReport">—</strong></article>
+                    <article><span>Push charges</span><strong id="pushChargeReport">—</strong></article>
+                </div>
+                <div id="pushReportNotice" class="push-inline-notice">Loading push delivery report...</div>
+                <div class="push-report-grids">
+                    <section class="push-report-table-card">
+                        <div class="push-table-title">
+                            <h3>Notification-wise</h3>
+                            <small>Latest 100 notifications</small>
+                        </div>
+                        <div class="push-table-wrap">
+                            <table class="push-report-table">
+                                <thead><tr><th>Date</th><th>Notification</th><th>Status</th><th>Devices</th><th>Billing</th><th>Charge</th></tr></thead>
+                                <tbody id="pushNotificationRows"><tr><td colspan="6" class="table-message">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                    <section class="push-report-table-card">
+                        <div class="push-table-title">
+                            <h3>Device-wise</h3>
+                            <small>Current month delivery attempts</small>
+                        </div>
+                        <div class="push-table-wrap">
+                            <table class="push-report-table device-report-table">
+                                <thead><tr><th>Device</th><th>State</th><th>Accepted</th><th>Failed</th><th>Uncertain</th><th>Last activity</th></tr></thead>
+                                <tbody id="pushDeviceRows"><tr><td colspan="6" class="table-message">Loading...</td></tr></tbody>
+                            </table>
+                        </div>
+                    </section>
+                </div>
+            </section>
 
             <section class="report-filters">
                 <div class="filter-field">
@@ -210,7 +255,7 @@
 </div>
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/reports.js?v=20261122-ledger1"></script>
+<script src="js/reports.js?v=20261204-push-report1"></script>
 <script src="js/access-guard.js"></script>
 </body>
 </html>

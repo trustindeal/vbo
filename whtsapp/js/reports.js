@@ -4,6 +4,7 @@
     const token = localStorage.getItem("vbonotif_token");
     const API_BASE = "https://app.vbo.co.in/api/v1";
     const endpoint = API_BASE + "/whatsapp/reports/messages";
+    const pushReportEndpoint = API_BASE + "/whatsapp/push/usage-summary";
 
     if (!token) {
         window.location.href = "index.html";
@@ -29,6 +30,86 @@
 
     function labelize(value) {
         return String(value || "Unknown").replace(/_/g, " ").replace(/\b\w/g, ch => ch.toUpperCase());
+    }
+
+    function pushDate(value) {
+        const timestamp = Number(value || 0);
+        if (!timestamp) return "—";
+        return new Date(timestamp * 1000).toLocaleString("en-IN", {
+            day: "2-digit", month: "short", year: "numeric",
+            hour: "2-digit", minute: "2-digit"
+        });
+    }
+
+    function renderPushEmpty(targetId, message) {
+        $(targetId).innerHTML = `<tr><td colspan="6" class="table-message">${escapeHtml(message)}</td></tr>`;
+    }
+
+    function renderPushNotifications(rows) {
+        if (!rows.length) {
+            renderPushEmpty("pushNotificationRows", "No push notifications recorded yet.");
+            return;
+        }
+        $("pushNotificationRows").innerHTML = rows.map(row => {
+            const accepted = Number(row.accepted_devices || 0);
+            const failed = Number(row.failed_devices || 0);
+            const uncertain = Number(row.ambiguous_devices || 0);
+            const billing = row.free_unit ? "Free quota" : (Number(row.charged_inr || 0) > 0 ? "Wallet charged" : labelize(row.billing_mode));
+            return `<tr>
+                <td>${escapeHtml(pushDate(row.created_at))}</td>
+                <td class="push-message-cell"><strong>${escapeHtml(row.title || "Notification")}</strong><small>${escapeHtml(row.message || "")}</small></td>
+                <td><span class="status-chip ${statusClass(row.status)}">${escapeHtml(labelize(row.status))}</span></td>
+                <td><span class="push-count accepted">${accepted} accepted</span>${failed ? `<span class="push-count failed">${failed} failed</span>` : ""}${uncertain ? `<span class="push-count uncertain">${uncertain} uncertain</span>` : ""}</td>
+                <td>${escapeHtml(billing)}</td>
+                <td>₹${money(row.charged_inr || 0)}</td>
+            </tr>`;
+        }).join("");
+    }
+
+    function renderPushDevices(rows) {
+        if (!rows.length) {
+            renderPushEmpty("pushDeviceRows", "No registered push devices found.");
+            return;
+        }
+        $("pushDeviceRows").innerHTML = rows.map(row => `<tr>
+            <td class="push-message-cell"><strong>${escapeHtml(row.label || "Browser device")}</strong><small>ID ${escapeHtml(row.device_id || "—")} · User ${escapeHtml(row.subject || "—")}</small></td>
+            <td><span class="status-chip ${row.enabled ? "success" : "muted"}">${row.enabled ? "Active" : "Disabled"}</span></td>
+            <td>${Number(row.accepted || 0)}</td>
+            <td>${Number(row.failed || 0)}</td>
+            <td>${Number(row.ambiguous || 0)}</td>
+            <td>${escapeHtml(pushDate(row.last_activity_at))}</td>
+        </tr>`).join("");
+    }
+
+    async function loadPushReports() {
+        const button = $("refreshPushReports");
+        button.disabled = true;
+        $("pushReportNotice").classList.remove("error");
+        $("pushReportNotice").textContent = "Loading push delivery report...";
+        try {
+            const response = await fetch(pushReportEndpoint, {
+                headers: {"Authorization": "Bearer " + token}
+            });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.detail || "Unable to load push reports.");
+            $("pushQuotaReport").textContent = `${Number(data.quota_used || 0).toLocaleString("en-IN")} / ${Number(data.quota_total || 0).toLocaleString("en-IN")}`;
+            $("pushRateReport").textContent = `₹${money(data.rate_inr || 0)} after quota`;
+            $("pushLogicalReport").textContent = Number(data.logical_sends || 0).toLocaleString("en-IN");
+            $("pushDevicesReport").textContent = Number(data.active_devices || 0).toLocaleString("en-IN");
+            $("pushChargeReport").textContent = `₹${money(data.charged_inr || 0)}`;
+            renderPushNotifications(Array.isArray(data.notifications) ? data.notifications : []);
+            renderPushDevices(Array.isArray(data.devices) ? data.devices : []);
+            $("pushReportNotice").textContent = data.billing_mode === "enforced"
+                ? "Free quota is used first; paid notifications are deducted from the shared wallet."
+                : `Push billing mode: ${labelize(data.billing_mode)}.`;
+        } catch (error) {
+            renderPushEmpty("pushNotificationRows", "Push report unavailable.");
+            renderPushEmpty("pushDeviceRows", "Push report unavailable.");
+            $("pushReportNotice").textContent = error.message || "Unable to load push reports.";
+            $("pushReportNotice").classList.add("error");
+        } finally {
+            button.disabled = false;
+        }
     }
 
     function currentFilters(includePagination) {
@@ -83,8 +164,8 @@
 
     function statusClass(value) {
         const key = String(value || "unknown").toLowerCase();
-        if (["read", "delivered", "charged", "received"].includes(key)) return "success";
-        if (["failed", "rejected", "refunded"].includes(key)) return "danger";
+        if (["read", "delivered", "charged", "received", "accepted"].includes(key)) return "success";
+        if (["failed", "rejected", "refunded", "definite failure"].includes(key)) return "danger";
         if (["pending", "pending charge", "sent", "unrecorded / verify"].includes(key)) return "warning";
         if (key === "record deleted") return "muted";
         return "neutral";
@@ -311,6 +392,7 @@
     $("closeReportDetail").addEventListener("click", closeDetails);
     $("closeReportDetailFooter").addEventListener("click", closeDetails);
     $("copyReportMessage").addEventListener("click", copyDetailMessage);
+    $("refreshPushReports").addEventListener("click", loadPushReports);
     $("reportDetailModal").addEventListener("click", event => {
         if (event.target === event.currentTarget) closeDetails();
     });
@@ -319,5 +401,6 @@
     });
 
     updateScopeUi();
+    loadPushReports();
     loadReports(true);
 })();

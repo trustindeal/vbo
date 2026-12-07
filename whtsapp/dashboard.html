@@ -143,6 +143,28 @@
 
             </div>
 
+            <section class="panel push-usage-panel" id="pushUsagePanel">
+                <div class="panel-header push-usage-header">
+                    <div>
+                        <h2>Push Notification Usage</h2>
+                        <p>Monthly quota, delivery health and wallet charges</p>
+                    </div>
+                    <span class="status-badge push-billing-badge" id="pushBillingStatus">Loading</span>
+                </div>
+
+                <div class="push-quota-line" id="pushQuotaLine">Loading push quota...</div>
+                <div class="push-usage-grid">
+                    <div><span>Used</span><strong id="pushUsed">&mdash;</strong></div>
+                    <div><span>Remaining</span><strong id="pushRemaining">&mdash;</strong></div>
+                    <div><span>Accepted devices</span><strong id="pushAcceptedDevices">&mdash;</strong></div>
+                    <div><span>Failed</span><strong id="pushFailedDevices">&mdash;</strong></div>
+                    <div><span>Charges this month</span><strong id="pushCharges">&#8377;0.00</strong></div>
+                </div>
+                <p class="push-quota-note" id="pushQuotaNote">
+                    The free quota refills monthly only up to its cap; unused quota does not build above the limit.
+                </p>
+            </section>
+
             <section class="panel quick-panel">
                 <div class="panel-header">
                     <div>
@@ -185,7 +207,7 @@
 
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/dashboard.js?v=20261122-usage1"></script>
+<script src="js/dashboard.js?v=20261204-push1"></script>
 <script src="js/access-guard.js"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@ if (!token) {
 
 const API_BASE = "https://app.vbo.co.in/api/v1";
 
-let messageRate = 0;
+let clientPricing = null;
 let groups = [];
 let templates = [];
 let currentMode = "single";
@@ -88,14 +88,33 @@ function getSelectedRecipientCount() {
     return 0;
 }
 
+// Display estimate only; the server still resolves the authoritative charge.
+function estimateRatePaise(pricing, template) {
+    if (!pricing || typeof pricing !== 'object') return null;
+    let keys = ['text_message_24h', 'text_message'];
+    if (template) {
+        const category = String(template.category || '').trim().toLowerCase();
+        if (!['marketing', 'utility', 'authentication'].includes(category)) return null;
+        keys = [category === 'marketing' ? 'template_marketing' : 'template_other', 'template_message'];
+    }
+    for (const key of keys) {
+        if (!Object.prototype.hasOwnProperty.call(pricing, key)) continue;
+        const value = pricing[key];
+        if ((typeof value !== 'number' && typeof value !== 'string') || !/^[-+]?\d+(?:\.\d*)?(?:e[-+]?\d+)?$/i.test(String(value).trim())) return null;
+        const amount = Number(value), paise = Math.round(amount * 100);
+        return Number.isFinite(amount) && amount >= 0 && Number.isSafeInteger(paise) && Math.abs(amount * 100 - paise) < 1e-7 ? paise : null;
+    }
+    return null;
+}
 function updateCharge() {
     const count = getSelectedRecipientCount();
-    const charge = messageRate * count;
-
-    const element = document.getElementById("messageCharge");
-
+    const selectedId = document.getElementById('templateSelect')?.value || '';
+    const template = selectedId ? templates.find(item => String(item.id) === String(selectedId)) : null;
+    const rate = selectedId && !template ? null : estimateRatePaise(clientPricing, template);
+    const element = document.getElementById('messageCharge');
     if (element) {
-        element.textContent = "₹" + charge.toFixed(2);
+        const charge = rate === null ? null : rate * count;
+        element.textContent = count === 0 ? '₹0.00' : Number.isSafeInteger(charge) ? '₹' + (charge / 100).toFixed(2) : 'Unavailable';
     }
 }
 
@@ -130,11 +149,12 @@ async function loadClientInfo() {
             data.client?.pricing ||
             {};
 
-        messageRate = Number(pricing.text_message || 0);
+        clientPricing = pricing;
 
         updateCharge();
 
     } catch (error) {
+        clientPricing = null;
         console.error("CLIENT INFO ERROR:", error);
 
         const savedClient =
@@ -254,11 +274,12 @@ async function loadTemplates() {
         });
 
     } catch (error) {
+        templates = [];
         console.error("TEMPLATE LOAD ERROR:", error);
 
         select.innerHTML =
             '<option value="">Templates unavailable</option>';
-    }
+    } finally { updateCharge(); }
 }
 
 function applySelectedTemplate() {
@@ -2301,7 +2322,7 @@ document
     .getElementById("templateSelect")
     ?.addEventListener(
         "change",
-        applySelectedTemplate
+        () => { applySelectedTemplate(); updateCharge(); }
     );
 
 document

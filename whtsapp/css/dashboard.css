@@ -360,6 +360,82 @@ a {
     margin-top: 18px;
 }
 
+.push-usage-panel {
+    margin-top: 18px;
+    border-color: #cfe4f6;
+    background: linear-gradient(135deg, #ffffff 0%, #f5fbff 100%);
+}
+
+.push-usage-header {
+    align-items: center;
+}
+
+.push-billing-badge {
+    background: #e0f2fe;
+    color: #075985;
+    white-space: nowrap;
+}
+
+.push-billing-badge.is-shadow {
+    background: #fff7ed;
+    color: #9a3412;
+}
+
+.push-billing-badge.is-disabled {
+    background: #f1f5f9;
+    color: #64748b;
+}
+
+.push-quota-line {
+    margin-top: 17px;
+    padding: 12px 14px;
+    border: 1px solid #bae6fd;
+    border-radius: 10px;
+    background: #f0f9ff;
+    color: #0c4a6e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.push-usage-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.push-usage-grid > div {
+    min-width: 0;
+    padding: 11px 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.82);
+}
+
+.push-usage-grid span,
+.push-usage-grid strong {
+    display: block;
+}
+
+.push-usage-grid span {
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.25;
+}
+
+.push-usage-grid strong {
+    margin-top: 5px;
+    color: #0f172a;
+    font-size: 16px;
+}
+
+.push-quota-note {
+    margin: 11px 0 0;
+    color: #64748b;
+    font-size: 11px;
+    line-height: 1.45;
+}
+
 .quick-actions {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -408,6 +484,10 @@ a {
 
     .quick-actions {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .push-usage-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
     }
 }
 
@@ -458,6 +538,22 @@ a {
 
     .stats-grid {
         grid-template-columns: 1fr;
+    }
+
+    .push-usage-header {
+        align-items: flex-start;
+    }
+
+    .push-usage-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .push-usage-grid > div:last-child {
+        grid-column: 1 / -1;
+    }
+
+    .push-quota-line {
+        font-size: 13px;
     }
 }
 
