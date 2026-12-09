@@ -14,6 +14,11 @@
     .brand{font-size:21px;font-weight:900;letter-spacing:-.6px;color:var(--navy);text-decoration:none}.brand span{color:var(--blue)}.top small{color:var(--muted)}
     main{max-width:745px;margin:17px auto 30px;padding:0 12px}h1{font-size:clamp(23px,4vw,29px);margin:0 0 4px;color:var(--navy);letter-spacing:-.45px}
     .intro{margin:0 0 13px;color:var(--muted)}.panel{background:#fff;border:1px solid var(--line);border-radius:14px;padding:clamp(13px,3vw,23px);box-shadow:0 12px 24px #152c4511}
+    .flow-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:15px}.flow-head>div:first-child{min-width:0}.flow-kicker{margin:0 0 3px;color:#1e61bd;font-size:10px;font-weight:850;letter-spacing:1.1px;text-transform:uppercase}.flow-title{margin:0;color:var(--navy);font-size:20px;line-height:1.2;letter-spacing:-.2px}.flow-copy{margin:4px 0 0;color:var(--muted);font-size:12px}.flow-count{flex:0 0 auto;color:#34516e;font-size:12px;font-weight:750;white-space:nowrap}
+    .progress-track{--flow-fill:0%;position:relative;display:grid;grid-template-columns:repeat(4,1fr);align-items:start;height:40px;margin:0 0 13px;isolation:isolate}.progress-track::before,.progress-track::after{content:"";position:absolute;z-index:-1;left:12.5%;top:9px;height:3px;border-radius:99px;transform:translateY(-50%)}.progress-track::before{right:12.5%;background:#dbe6f2;box-shadow:inset 0 1px 2px #173b6617}.progress-track::after{width:var(--flow-fill);background:linear-gradient(90deg,#2366dd,#16b8d4);box-shadow:0 0 10px #1d9dd86b;transition:width .32s cubic-bezier(.22,.8,.32,1)}.progress-segment{position:relative;justify-self:center;width:18px;height:18px;border:2px solid #cfdeed;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #fff;transition:background .2s ease,border-color .2s ease,transform .2s ease,box-shadow .2s ease}.progress-segment::before{content:attr(data-index);position:absolute;inset:0;display:grid;place-items:center;color:#7890aa;font-size:9px;font-weight:850}.progress-segment::after{content:attr(data-label);position:absolute;top:21px;left:50%;width:64px;transform:translateX(-50%);color:#6b7d91;font-size:9px;font-weight:700;line-height:1;text-align:center;white-space:nowrap}.progress-segment.done{border-color:#2c82df;background:linear-gradient(145deg,#3187ea,#1967d8);box-shadow:0 0 0 3px #fff,0 0 9px #2c82df66}.progress-segment.done::before{content:"✓";color:#fff;font-size:10px}.progress-segment.active{border-color:#1264da;background:#fff;transform:scale(1.16);box-shadow:0 0 0 3px #d9edff,0 0 0 6px #188ed32e,0 0 13px #168cd587;animation:progressPulse 1.8s ease-in-out infinite}.progress-segment.active::before,.progress-segment.active::after{color:#155dbb}.progress-segment.active::after{font-weight:850}@keyframes progressPulse{50%{box-shadow:0 0 0 3px #d9edff,0 0 0 9px #188ed30b,0 0 16px #168cd59c}}
+    .flow-step{display:none}.flow-step.active{display:block;animation:stepForward .19s ease-out both}.flow-step.active.from-back{animation-name:stepBack}@keyframes stepForward{from{opacity:0;transform:translateX(10px)}to{opacity:1;transform:none}}@keyframes stepBack{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}
+    .step-heading{margin:0 0 4px;color:var(--navy);font-size:17px}.step-copy{margin:0 0 13px;color:var(--muted);font-size:12px}.service-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.service-option,.contact-option{border:1px solid #cddbea;background:#f9fbfe;color:#1b3553;border-radius:11px;cursor:pointer;text-align:left;transition:border-color .16s ease,background .16s ease,transform .16s ease,box-shadow .16s ease}.service-option{min-width:0;min-height:74px;padding:12px 13px;display:flex;align-items:center;gap:11px}.service-option>span:last-child{min-width:0}.service-option:hover,.service-option:focus-visible,.contact-option:hover,.contact-option:focus-visible{border-color:#80ace9;background:#f0f6ff;box-shadow:0 6px 16px #225fbb14;outline:0}.service-option:active,.contact-option:active{transform:scale(.985)}.service-option.selected,.contact-option.selected{border-color:#3477d5;background:#edf5ff;box-shadow:0 0 0 2px #3477d51c}.service-icon{width:35px;height:35px;flex:0 0 35px;border-radius:9px;display:grid;place-items:center;background:#e8f1ff;color:#1759b4;font-size:17px;font-weight:850}.service-label{display:block;font-weight:750;line-height:1.25}.service-note{display:block;margin-top:3px;color:var(--muted);font-size:11px;line-height:1.3}
+    .contact-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}.contact-option{min-height:50px;padding:9px 8px;text-align:center;font-weight:700}.contact-symbol{display:block;margin-bottom:2px;color:#1759b4;font-size:16px}.date-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}.date-option{position:relative;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 9px;border:1px solid #c8d6e4;border-radius:9px;background:#fff;color:#34516e;font-weight:700;cursor:pointer;overflow:hidden}.date-option:hover,.date-option:focus-within{border-color:#76a8e8;background:#f2f7ff}.date-option.selected{border-color:#2c74d5;background:#eaf3ff;color:#1458b8;box-shadow:0 0 0 2px #3477d51a}.date-option input{position:absolute!important;inset:0;width:100%!important;height:100%!important;min-height:0!important;margin:0!important;padding:0!important;border:0!important;opacity:0;cursor:pointer}.date-option button{position:absolute;inset:0;width:100%;border:0;background:transparent;color:inherit;font-weight:inherit;cursor:pointer}.date-choice-icon{font-size:14px}.date-summary{margin-top:4px;text-align:center}.step-actions{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-top:15px}.step-actions.end{justify-content:flex-end}.back-step{min-height:42px;padding:9px 14px;border:1px solid #cbd8e5;border-radius:9px;background:#fff;color:#314b67;font-weight:700;cursor:pointer}.back-step:hover{background:#f3f7fb}.next-step{min-width:130px}.step-assurance{display:flex;align-items:center;gap:7px;margin:12px 0 0;color:#5c6f84;font-size:11px}.step-assurance::before{content:"✓";width:18px;height:18px;display:grid;place-items:center;border-radius:50%;background:#e4f5ec;color:#168050;font-weight:900}.source-block{margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fbfdff}.source-label{display:block;margin:0 0 8px;color:#315171;font-size:12px;font-weight:750}.source-options{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.source-option{min-height:36px;padding:7px 8px;border:1px solid #cad8e7;border-radius:9px;background:#fff;color:#314b67;font-size:11px;font-weight:700;line-height:1.2;cursor:pointer;transition:border-color .16s ease,background .16s ease,color .16s ease,transform .16s ease,box-shadow .16s ease}.source-option:hover,.source-option:focus-visible{border-color:#77a9e8;background:#f2f7ff;outline:0}.source-option:active{transform:scale(.98)}.source-option.selected{border-color:#2b6fd2;background:#eaf3ff;color:#1458b8;box-shadow:0 0 0 2px #3477d51a}.flow-select{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important;opacity:0;pointer-events:none}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px}.wide{grid-column:1/-1}
     input,select,textarea,button{font:inherit}input:not([type=radio]):not([type=checkbox]),select,textarea{width:100%;min-height:42px;padding:9px 11px;border:1px solid #c8d6e4;border-radius:9px;background:#fff;color:#192d48;outline-offset:1px}
     textarea{resize:vertical;min-height:62px}input:focus,select:focus,textarea:focus{outline:2px solid #9abefa;border-color:#3a72cb}
@@ -21,7 +26,7 @@
     .cityrow,.phone-row{display:flex;gap:7px;align-items:stretch}.cityrow input{flex:1;min-width:0}.cityrow button{flex-shrink:0}
     .softbtn{background:#edf4ff;border:1px solid #c8d9f2;border-radius:9px;color:#184d9d;padding:7px 10px;cursor:pointer;font-weight:650}
     .softbtn:hover{background:#e1edff}.softbtn:disabled{opacity:.65;cursor:wait}
-    .hint{font-size:11px;color:var(--muted);margin:3px 1px 0}.hint.error{color:var(--red)}
+    .hint{font-size:11px;color:var(--muted);margin:3px 1px 0}.hint.error{color:var(--red)}.hint.success{color:#14744b;font-weight:650}
     .country{position:relative;flex:0 0 119px}.country>.softbtn{width:100%;height:42px;text-align:left;display:flex;justify-content:space-between;align-items:center}
     .country-menu{position:absolute;z-index:20;left:0;top:calc(100% + 3px);width:min(310px,calc(100vw - 38px));padding:8px;border:1px solid #b9cfe8;border-radius:10px;background:#fff;box-shadow:0 10px 24px #223c5560}
     .country-menu[hidden], [hidden]{display:none!important}.country-menu input{min-height:36px!important}.choices-list{max-height:200px;overflow:auto;margin-top:5px}
@@ -38,13 +43,14 @@
     .success-mark svg{width:31px;height:31px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
     .success-kicker{margin:0 0 7px;color:#1f63c7;font-size:11px;font-weight:800;letter-spacing:1.25px;text-transform:uppercase}
     .success-view h2{max-width:560px;margin:0 auto 9px;color:var(--navy);font-size:clamp(24px,4vw,32px);line-height:1.18;letter-spacing:-.45px}
-    .success-lead{max-width:565px;margin:0 auto;color:#425a73;font-size:15px;line-height:1.65}
+    .success-lead{max-width:565px;margin:0 auto;color:#425a73;font-size:15px;line-height:1.65}.success-contact{display:inline-flex;align-items:center;justify-content:center;min-height:34px;margin:13px auto 0;padding:7px 12px;border:1px solid #c8dfef;border-radius:99px;background:#f3f9ff;color:#175b9e;font-size:12px;font-weight:750}
     .success-assurance{max-width:565px;margin:20px auto 0;padding:14px 16px;border:1px solid #d4e3f2;border-radius:11px;background:#f7fbff;color:#294762;font-size:13px;line-height:1.55}
     .success-assurance strong{display:block;margin-bottom:3px;color:#163f70;font-size:14px}
     .website-link{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:45px;margin-top:21px;padding:10px 20px;border-radius:9px;background:var(--blue);color:#fff;text-decoration:none;font-weight:750;box-shadow:0 9px 20px #2264d72b}
     .website-link:hover{background:#1b50ad}.website-link:focus-visible{outline:3px solid #9abefa;outline-offset:3px}
     footer{text-align:center;font-size:11px;color:#68778a;padding:0 10px 14px}.trap{position:absolute;left:-10000px;opacity:0;height:0;pointer-events:none}
-    @media(max-width:575px){.grid{grid-template-columns:1fr;gap:9px}.topin{padding:9px 13px}main{margin-top:12px}.panel{padding:14px}.cityrow .softbtn{padding:6px 9px;font-size:12px}.country{flex-basis:112px}.primary{width:100%}.controls{gap:6px}.message{min-width:0}.radios{gap:20px}h1{font-size:23px}.success-view{padding:22px 3px 19px}.success-mark{width:60px;height:60px}.website-link{width:100%}}
+    @media(max-width:575px){.grid{grid-template-columns:1fr;gap:9px}.topin{padding:9px 13px}.top small{font-size:10px;text-align:right}main{margin-top:12px;min-width:0}.panel{padding:14px;min-width:0}.flow-head{gap:9px;margin-bottom:10px}.flow-title{font-size:18px}.flow-copy{font-size:11px}.progress-track{height:37px;margin-bottom:10px}.progress-segment::after{width:54px;font-size:8px}.service-options{grid-template-columns:1fr;gap:7px}.service-option{min-height:61px;padding:9px 10px}.service-icon{width:31px;height:31px;flex-basis:31px}.contact-options{gap:6px}.contact-option{font-size:12px}.cityrow .softbtn{padding:6px 9px;font-size:12px}.country{flex-basis:112px}.primary{width:100%}.step-actions{position:sticky;z-index:12;bottom:max(7px,env(safe-area-inset-bottom));margin:13px -7px 0;padding:7px;border:1px solid #d9e5f0;border-radius:11px;background:#ffffffec;box-shadow:0 8px 24px #16345124;backdrop-filter:blur(9px)}.step-actions .primary{width:auto;flex:1}.controls{gap:6px}.message{min-width:0}.radios{gap:20px}.source-options{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.source-option{min-height:34px;padding:6px;font-size:10.5px}h1{font-size:23px}.success-view{padding:22px 3px 19px}.success-mark{width:60px;height:60px}.website-link{width:100%}}
+    @media(prefers-reduced-motion:reduce){.flow-step.active{animation:none}.progress-track::after,.progress-segment{transition:none}.progress-segment.active{animation:none}.service-option,.contact-option,.source-option{transition:none}}
   </style>
 </head>
 <body>
@@ -53,43 +59,79 @@
   <div id="page-intro"><h1>Tell us what your business needs</h1>
   <p class="intro">One quick enquiry for VBO Connect, ISP solutions, Task Manager and other VBO services.</p></div>
   <section class="panel" aria-label="VBO Service Enquiry">
-    <form id="enquiry-form" autocomplete="on">
-      <div class="grid">
-        <div><label class="sr" for="business_name">Business or your name (required)</label><input id="business_name" name="business_name" placeholder="Business / Your name *" maxlength="120" autocomplete="organization" required minlength="2"></div>
-        <div><label class="sr" for="service">Required service</label><select name="service" id="service" required aria-label="Service required"><option value="">Service required *</option><option>VBO Connect – WhatsApp Automation</option><option>VBO ISP Solutions</option><option>VBO Task Manager / Organiser</option><option>Other VBO Service</option></select></div>
-        <div class="wide">
-          <label class="sr" for="area">Area or city (required)</label><div class="cityrow"><input id="area" name="area" maxlength="100" placeholder="Area / City *" autocomplete="address-level2" required minlength="2"><button class="softbtn" id="detect-city" type="button">◎ Detect my city</button></div>
-          <div id="city-status" class="hint" role="status" aria-live="polite">Location is optional. Detect uses your device location and a city lookup service.</div>
-        </div>
-        <div><label class="sr" for="contact_method">Preferred contact method</label><select id="contact_method" name="contact_method" required aria-label="Preferred contact method"><option value="">Contact method *</option><option value="whatsapp">WhatsApp</option><option value="call">Phone Call</option><option value="email">Email</option></select></div>
-        <div><label class="sr" for="preferred_date">Requested contact date (required)</label><input type="date" id="preferred_date" name="preferred_date" required aria-label="Preferred contact date"><div class="hint">When would you like us to contact you?</div></div>
-        <div id="phone-area" class="wide contact-phone">
-          <label class="sr" for="phone_local">Mobile number (required for WhatsApp or phone calls)</label>
-          <div class="phone-row">
-            <div class="country">
-              <button type="button" class="softbtn" id="country-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose country calling code"><span id="country-selected">IN +91</span><span aria-hidden="true">⌄</span></button>
-              <div id="country-menu" class="country-menu" hidden>
-                <label class="sr" for="country-search">Search countries</label><input type="search" id="country-search" placeholder="Search country or code" autocomplete="off" aria-label="Search country code">
-                <div class="choices-list" id="country-results" role="listbox" aria-label="Countries"></div>
-              </div>
-            </div>
-            <input type="tel" id="phone_local" name="phone_local" placeholder="Mobile number without country code *" autocomplete="tel-national" inputmode="tel" maxlength="35">
-          </div>
-        </div>
-        <div id="email-area" class="wide contact-email"><label class="sr" for="contact_email">Email address (required)</label><input type="email" id="contact_email" name="contact_email" placeholder="Email address *" maxlength="160" autocomplete="email"></div>
-        <div><label class="sr" for="source">How did you find VBO?</label><select id="source" name="source" aria-label="How did you find VBO?"><option value="">How did you find VBO? (Optional)</option><option>Google / Online Search</option><option>Social Media</option><option>Referral</option><option>VBO Direct Outreach</option><option>Existing Customer</option><option>Other</option></select></div>
-        <div><label class="sr" for="requirement">Short requirement</label><textarea id="requirement" name="requirement" placeholder="Short requirement (Optional)" maxlength="1500" rows="2"></textarea></div>
-        <div class="wide"><fieldset><legend>May VBO contact you about this enquiry? *</legend><div class="radios"><label><input type="radio" name="consent" value="yes" required checked> Yes</label><label><input type="radio" name="consent" value="no" required> No</label></div><div class="hint">No = no enquiry follow-up or unsolicited marketing.</div></fieldset></div>
+    <form id="enquiry-form" autocomplete="on" novalidate>
+      <div class="flow-head">
+        <div><p class="flow-kicker">Quick business enquiry</p><h2 class="flow-title" id="flow-title">Choose a service</h2><p class="flow-copy" id="flow-copy">Start with what you need. The next step opens automatically.</p></div>
+        <div class="flow-count" id="flow-count" aria-live="polite">Step 1 / 4</div>
       </div>
-      <div class="trap" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
-      <div class="controls"><button type="submit" id="send" class="primary">Submit Enquiry</button><span id="status" class="message" role="status" aria-live="polite"></span></div>
-      <p class="smallprint">No service is activated by submitting. Scope, setup requirements, platform fees and applicable WhatsApp messaging charges will be explained before activation. Location detection is optional; if used, the city lookup provider receives your location, and VBO stores the coordinates with your enquiry. See our <a href="https://vbo.co.in/privacy-policy/index.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+      <div class="progress-track" aria-hidden="true"><span class="progress-segment active" data-index="1" data-label="Service"></span><span class="progress-segment" data-index="2" data-label="City"></span><span class="progress-segment" data-index="3" data-label="Contact"></span><span class="progress-segment" data-index="4" data-label="Details"></span></div>
+
+      <section class="flow-step active" data-step="1" aria-labelledby="flow-title">
+        <label class="sr" for="service">Required service</label><select name="service" id="service" class="flow-select" required aria-label="Service required"><option value="">Service required *</option><option>VBO Connect – WhatsApp Automation</option><option>VBO ISP Solutions</option><option>VBO Task Manager / Organiser</option><option>Other VBO Service</option></select>
+        <div class="service-options" role="group" aria-label="Select a service">
+          <button type="button" class="service-option" data-service="VBO Connect – WhatsApp Automation"><span class="service-icon" aria-hidden="true">WA</span><span><span class="service-label">WhatsApp automation</span><span class="service-note">VBO Connect messaging and customer communication</span></span></button>
+          <button type="button" class="service-option" data-service="VBO ISP Solutions"><span class="service-icon" aria-hidden="true">ISP</span><span><span class="service-label">ISP business solutions</span><span class="service-note">Operations, billing and customer management</span></span></button>
+          <button type="button" class="service-option" data-service="VBO Task Manager / Organiser"><span class="service-icon" aria-hidden="true">✓</span><span><span class="service-label">Task Manager / Organiser</span><span class="service-note">Notes, schedules, goals and team workflows</span></span></button>
+          <button type="button" class="service-option" data-service="Other VBO Service"><span class="service-icon" aria-hidden="true">+</span><span><span class="service-label">Custom business solution</span><span class="service-note">Tell us what you want to improve or automate</span></span></button>
+        </div>
+        <p class="step-assurance">One selection, then we’ll guide you through the essentials.</p>
+      </section>
+
+      <section class="flow-step" data-step="2" aria-labelledby="flow-title" hidden>
+        <div>
+          <label class="sr" for="area">Area or city (required)</label><div class="cityrow"><input id="area" name="area" maxlength="100" placeholder="Area / City *" autocomplete="address-level2" enterkeyhint="next" required minlength="2"><button class="softbtn" id="detect-city" type="button">◎ Detect my city</button></div>
+          <div id="city-status" class="hint" role="status" aria-live="polite">Type your city, or detect it using your current location.</div>
+        </div>
+        <div class="step-actions"><button type="button" class="back-step" data-back>Back</button><button type="button" class="primary next-step" data-next>Next</button></div>
+      </section>
+
+      <section class="flow-step" data-step="3" aria-labelledby="flow-title" hidden>
+        <label class="sr" for="contact_method">Preferred contact method</label><select id="contact_method" name="contact_method" class="flow-select" required aria-label="Preferred contact method"><option value="">Contact method *</option><option value="whatsapp">WhatsApp</option><option value="call">Phone Call</option><option value="email">Email</option></select>
+        <div class="contact-options" role="group" aria-label="Preferred contact method">
+          <button type="button" class="contact-option" data-method="whatsapp"><span class="contact-symbol" aria-hidden="true">◉</span>WhatsApp</button>
+          <button type="button" class="contact-option" data-method="call"><span class="contact-symbol" aria-hidden="true">☎</span>Phone call</button>
+          <button type="button" class="contact-option" data-method="email"><span class="contact-symbol" aria-hidden="true">✉</span>Email</button>
+        </div>
+        <div id="contact-choice-error" class="hint error" role="alert" hidden>Choose how you would like us to contact you.</div>
+        <div class="grid">
+          <div><div class="date-choices" aria-label="Preferred contact date"><div class="date-option" id="tomorrow-option"><span class="date-choice-icon" aria-hidden="true">→</span><span>Tomorrow</span><button type="button" id="choose-tomorrow" aria-label="Choose tomorrow"></button></div><label class="date-option" id="custom-date-option"><span class="date-choice-icon" aria-hidden="true">▣</span><span id="date-pick-text">Pick a date</span><input type="date" id="preferred_date" name="preferred_date" required aria-label="Pick preferred contact date"></label></div><div class="hint date-summary" id="date-summary">Preferred contact date: Tomorrow</div></div>
+          <div id="phone-area" class="contact-phone">
+            <label class="sr" for="phone_local">Mobile number (required for WhatsApp or phone calls)</label>
+            <div class="phone-row">
+              <div class="country">
+                <button type="button" class="softbtn" id="country-toggle" aria-haspopup="listbox" aria-expanded="false" aria-label="Choose country calling code"><span id="country-selected">IN +91</span><span aria-hidden="true">⌄</span></button>
+                <div id="country-menu" class="country-menu" hidden>
+                  <label class="sr" for="country-search">Search countries</label><input type="search" id="country-search" placeholder="Search country or code" autocomplete="off" aria-label="Search country code">
+                  <div class="choices-list" id="country-results" role="listbox" aria-label="Countries"></div>
+                </div>
+              </div>
+              <input type="tel" id="phone_local" name="phone_local" placeholder="Mobile number without country code *" autocomplete="tel-national" inputmode="tel" enterkeyhint="next" maxlength="35">
+            </div>
+          </div>
+          <div id="email-area" class="contact-email"><label class="sr" for="contact_email">Email address (required)</label><input type="email" id="contact_email" name="contact_email" placeholder="Email address *" maxlength="160" autocomplete="email" enterkeyhint="next"></div>
+        </div>
+        <div class="step-actions"><button type="button" class="back-step" data-back>Back</button><button type="button" class="primary next-step" data-next>Next</button></div>
+      </section>
+
+      <section class="flow-step" data-step="4" aria-labelledby="flow-title" hidden>
+        <div class="grid">
+          <div><label class="sr" for="business_name">Business or your name (optional)</label><input id="business_name" name="business_name" placeholder="Business / Your name (Optional)" maxlength="120" autocomplete="organization"></div>
+          <div><label class="sr" for="requirement">Short requirement</label><textarea id="requirement" name="requirement" placeholder="What would you like to improve? (Optional)" maxlength="1500" rows="2"></textarea></div>
+          <div class="wide"><fieldset><legend>May VBO contact you about this enquiry? *</legend><div class="radios"><label><input type="radio" name="consent" value="yes" required checked> Yes</label><label><input type="radio" name="consent" value="no" required> No</label></div><div class="hint">No = no enquiry follow-up or unsolicited marketing.</div></fieldset></div>
+        </div>
+        <div class="source-block"><span class="source-label">How did you find VBO? <span aria-hidden="true">·</span> Optional</span><label class="sr" for="source">How did you find VBO?</label><select id="source" name="source" class="flow-select" aria-label="How did you find VBO?"><option value="">No source selected</option><option>Google / Online Search</option><option>Social Media</option><option>Referral</option><option>VBO Direct Outreach</option><option>Existing Customer</option><option>Other</option></select><div class="source-options" role="group" aria-label="How did you find VBO? Optional"><button type="button" class="source-option" data-source="Google / Online Search">Google / Search</button><button type="button" class="source-option" data-source="Social Media">Social media</button><button type="button" class="source-option" data-source="Referral">Referral</button><button type="button" class="source-option" data-source="Existing Customer">Existing customer</button></div></div>
+        <div class="trap" aria-hidden="true"><label for="website">Leave this blank</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="step-actions"><button type="button" class="back-step" data-back>Back</button><button type="submit" id="send" class="primary next-step">Submit Enquiry</button></div>
+        <span id="status" class="message" role="status" aria-live="polite"></span>
+        <p class="smallprint">No service is activated by submitting. Scope, setup requirements, platform fees and applicable WhatsApp messaging charges will be explained before activation. Location detection is optional; if used, the city lookup provider receives your location, and VBO stores the coordinates with your enquiry. See our <a href="https://vbo.co.in/privacy-policy/index.html" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
+      </section>
     </form>
     <div id="success-view" class="success-view" hidden>
       <div class="success-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4L19 6"/></svg></div>
       <p class="success-kicker">Enquiry received</p>
       <h2 id="success-title" tabindex="-1">Thank you — your next step is now in motion.</h2>
-      <p class="success-lead">The right solution begins with understanding the real need. Our team will review your enquiry carefully and contact you at your preferred time using your chosen contact method.</p>
+      <p class="success-lead">The right solution begins with understanding the real need. Our team will review your enquiry carefully and contact you using your chosen method.</p>
+      <p class="success-contact" id="success-contact"></p>
       <div class="success-assurance"><strong>A thoughtful review, followed by clear next steps.</strong>We’ll use the details you shared to keep the conversation relevant, focused and useful for your business.</div>
       <a class="website-link" href="https://vbo.co.in/">Visit VBO website <span aria-hidden="true">→</span></a>
     </div>
@@ -103,18 +145,45 @@
   const el = (id) => document.getElementById(id);
   const form = el('enquiry-form'), send = el('send'), status = el('status');
   const pageIntro = el('page-intro'), successView = el('success-view'), successTitle = el('success-title');
-  const date = el('preferred_date'), method = el('contact_method');
+  const date = el('preferred_date'), method = el('contact_method'), source = el('source');
+  const service = el('service'), flowTitle = el('flow-title'), flowCopy = el('flow-copy'), flowCount = el('flow-count');
+  const steps = [...form.querySelectorAll('.flow-step')], progressTrack = form.querySelector('.progress-track'), progressSegments = [...form.querySelectorAll('.progress-segment')];
+  const serviceButtons = [...form.querySelectorAll('[data-service]')], methodButtons = [...form.querySelectorAll('[data-method]')], sourceButtons = [...form.querySelectorAll('[data-source]')];
+  const contactChoiceError = el('contact-choice-error');
   const phoneArea = el('phone-area'), emailArea = el('email-area');
   const phone = el('phone_local'), email = el('contact_email');
   const countryToggle = el('country-toggle'), countryMenu = el('country-menu');
   const countrySearch = el('country-search'), countryResults = el('country-results');
+  const chooseTomorrow = el('choose-tomorrow'), tomorrowOption = el('tomorrow-option');
+  const customDateOption = el('custom-date-option'), datePickText = el('date-pick-text'), dateSummary = el('date-summary');
+  const successContact = el('success-contact');
   const countries = JSON.parse(el('country-data').textContent);
+  const draftKey = 'vbo_enquiry_flow_v1';
   let selected = countries.find(x => x.iso === 'IN');
+  let currentStep = 1;
   let latitude = null, longitude = null, updatingCity = false;
   const isoDate = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   const now = new Date(); date.min = isoDate(now);
   const year = new Date(now); year.setFullYear(year.getFullYear()+1); date.max = isoDate(year);
-  date.value = isoDate(now);
+  const tomorrow = new Date(now); tomorrow.setDate(tomorrow.getDate()+1);
+  date.value = isoDate(tomorrow);
+  method.value = 'call';
+  const formatDate = value => {
+    if(!value)return 'Choose date';
+    const parsed=new Date(value+'T12:00:00');
+    return new Intl.DateTimeFormat('en-IN',{day:'numeric',month:'short',year:'numeric'}).format(parsed);
+  };
+  const methodLabels={whatsapp:'WhatsApp',call:'Phone call',email:'Email'};
+  function updateDateChoice(){
+    const isTomorrow=date.value===isoDate(tomorrow);
+    tomorrowOption.classList.toggle('selected',isTomorrow);
+    chooseTomorrow.setAttribute('aria-pressed',String(isTomorrow));
+    customDateOption.classList.toggle('selected',Boolean(date.value)&&!isTomorrow);
+    datePickText.textContent=isTomorrow?'Pick another date':formatDate(date.value);
+    dateSummary.textContent=isTomorrow
+      ? `Preferred contact date: Tomorrow, ${formatDate(date.value)}`
+      : `Preferred contact date: ${formatDate(date.value)}`;
+  }
   function updateContact() {
     const isEmail = method.value === 'email';
     emailArea.classList.toggle('show', isEmail);
@@ -124,8 +193,93 @@
     if (isEmail) { phone.value = ''; } else { email.value = ''; }
   }
   method.addEventListener('change', updateContact); updateContact();
+  const flowContent = {
+    1:['Choose a service','Start with what you need. The next step opens automatically.'],
+    2:['Where are you located?','Your city helps us route the enquiry to the right solution.'],
+    3:['How should we contact you?','Choose one convenient method and your preferred contact date.'],
+    4:['Tell us a little about you','Add your name or a short requirement only if useful.']
+  };
+  function syncChoiceButtons(){
+    serviceButtons.forEach(button=>{
+      const active=button.dataset.service===service.value;
+      button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));
+    });
+    methodButtons.forEach(button=>{
+      const active=button.dataset.method===method.value;
+      button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));
+    });
+    sourceButtons.forEach(button=>{
+      const active=button.dataset.source===source.value;
+      button.classList.toggle('selected',active);button.setAttribute('aria-pressed',String(active));
+    });
+  }
+  function saveDraft(){
+    try{
+      const consent=form.querySelector('input[name="consent"]:checked');
+      sessionStorage.setItem(draftKey,JSON.stringify({
+        step:currentStep,service:service.value,area:el('area').value,contact_method:method.value,
+        preferred_date:date.value,phone_local:phone.value,contact_email:email.value,
+        business_name:el('business_name').value,requirement:el('requirement').value,
+        source:source.value,consent:consent?consent.value:'yes',country:selected.iso
+      }));
+    }catch(_){/* The flow remains usable when session storage is unavailable. */}
+  }
+  function restoreDraft(){
+    try{
+      const draft=JSON.parse(sessionStorage.getItem(draftKey)||'null');
+      if(!draft||typeof draft!=='object')return 1;
+      ['service','area','contact_method','preferred_date','phone_local','contact_email','business_name','requirement','source'].forEach(name=>{
+        const control=form.elements[name];if(control&&typeof draft[name]==='string'&&draft[name])control.value=draft[name];
+      });
+      const country=countries.find(item=>item.iso===draft.country);if(country){selected=country;el('country-selected').textContent=country.iso+' '+country.dial;}
+      const consent=form.querySelector(`input[name="consent"][value="${draft.consent==='no'?'no':'yes'}"]`);if(consent)consent.checked=true;
+      const restoredStep=Number(draft.step);
+      return Number.isInteger(restoredStep)&&restoredStep>=1&&restoredStep<=4&&service.value?restoredStep:1;
+    }catch(_){return 1;}
+  }
+  function showStep(nextStep,focus=true){
+    const previousStep=currentStep;
+    const resolvedStep=Math.max(1,Math.min(4,nextStep));
+    const movingBack=resolvedStep<previousStep;
+    currentStep=resolvedStep;
+    steps.forEach(step=>{
+      const active=Number(step.dataset.step)===currentStep;
+      step.hidden=!active;
+      step.classList.toggle('from-back',active&&movingBack);
+      step.classList.toggle('active',active);
+    });
+    progressSegments.forEach((segment,index)=>{segment.classList.toggle('done',index+1<currentStep);segment.classList.toggle('active',index+1===currentStep);});
+    progressTrack.style.setProperty('--flow-fill',`${(currentStep-1)*25}%`);
+    flowTitle.textContent=flowContent[currentStep][0];flowCopy.textContent=flowContent[currentStep][1];flowCount.textContent=`Step ${currentStep} / 4`;
+    updateDateChoice();saveDraft();
+    if(focus){const target=steps[currentStep-1].querySelector('input:not([type="hidden"]):not(.flow-select),button,textarea');if(target)target.focus({preventScroll:true});window.scrollTo({top:0,behavior:'smooth'});}
+  }
+  function validateCurrentStep(){
+    if(currentStep===3&&!method.value){contactChoiceError.hidden=false;methodButtons[0].focus();return false;}
+    contactChoiceError.hidden=true;
+    const controls=[...steps[currentStep-1].querySelectorAll('input,select,textarea')];
+    for(const control of controls){if(!control.disabled&&!control.checkValidity()){control.reportValidity();return false;}}
+    return true;
+  }
+  serviceButtons.forEach(button=>button.addEventListener('click',()=>{
+    service.value=button.dataset.service;syncChoiceButtons();saveDraft();window.setTimeout(()=>showStep(2),120);
+  }));
+  methodButtons.forEach(button=>button.addEventListener('click',()=>{
+    method.value=button.dataset.method;contactChoiceError.hidden=true;method.dispatchEvent(new Event('change',{bubbles:true}));syncChoiceButtons();saveDraft();
+  }));
+  sourceButtons.forEach(button=>button.addEventListener('click',()=>{
+    source.value=source.value===button.dataset.source?'':button.dataset.source;
+    source.dispatchEvent(new Event('change',{bubbles:true}));syncChoiceButtons();saveDraft();
+  }));
+  form.querySelectorAll('[data-next]').forEach(button=>button.addEventListener('click',()=>{if(validateCurrentStep())showStep(currentStep+1);}));
+  form.querySelectorAll('[data-back]').forEach(button=>button.addEventListener('click',()=>showStep(currentStep-1)));
+  chooseTomorrow.addEventListener('click',()=>{date.value=isoDate(tomorrow);date.dispatchEvent(new Event('change',{bubbles:true}));});
+  date.addEventListener('change',updateDateChoice);
+  form.addEventListener('input',saveDraft);
+  form.addEventListener('change',()=>{saveDraft();updateDateChoice();});
+  const restoredStep=restoreDraft();updateContact();syncChoiceButtons();updateDateChoice();showStep(restoredStep,false);
   function closeCountry(){countryMenu.hidden=true;countryToggle.setAttribute('aria-expanded','false');}
-  function chooseCountry(c){selected=c;el('country-selected').textContent=c.iso+' '+c.dial;phone.setCustomValidity('');closeCountry();phone.focus();}
+  function chooseCountry(c){selected=c;el('country-selected').textContent=c.iso+' '+c.dial;phone.setCustomValidity('');closeCountry();saveDraft();phone.focus();}
   function renderCountries(){
     countryResults.replaceChildren();
     const q = countrySearch.value.trim().toLowerCase();
@@ -148,6 +302,16 @@
   countrySearch.addEventListener('keydown', e=>{if(e.key==='Escape'){closeCountry();countryToggle.focus();}if(e.key==='Enter'){const first=countryResults.querySelector('button');if(first){e.preventDefault();first.click();}}});
   document.addEventListener('click',e=>{if(!e.target.closest('.country'))closeCountry();});
   const city = el('area'), cityStatus = el('city-status'), detect = el('detect-city');
+  city.addEventListener('keydown',event=>{
+    if(event.key!=='Enter')return;
+    event.preventDefault();
+    if(city.checkValidity())showStep(3);else city.reportValidity();
+  });
+  [phone,email].forEach(control=>control.addEventListener('keydown',event=>{
+    if(event.key!=='Enter'||currentStep!==3)return;
+    event.preventDefault();
+    if(validateCurrentStep())showStep(4);
+  }));
   city.addEventListener('input',()=>{
     if (!updatingCity){latitude=null;longitude=null;cityStatus.textContent='City edited manually; coordinates will not be saved.';cityStatus.className='hint';}
   });
@@ -169,7 +333,8 @@
         if(!resolved.length)throw Error('Could not identify the city');
         updatingCity=true;city.value=resolved.join(', ').slice(0,100);updatingCity=false;
         latitude=Number(lat.toFixed(6));longitude=Number(lon.toFixed(6));
-        cityStatus.textContent='Detected: '+city.value+' (you can edit it). City lookup by BigDataCloud.';
+        cityStatus.textContent='Detected: '+city.value+' ✓ Moving to contact details…';cityStatus.className='hint success';
+        saveDraft();window.setTimeout(()=>{if(currentStep===2)showStep(3);},650);
       }catch(_){latitude=null;longitude=null;cityStatus.textContent='Could not detect your city. Please type it manually.';cityStatus.className='hint error';}
       finally{detect.disabled=false;}
     },()=>{latitude=null;longitude=null;cityStatus.textContent='Location unavailable or permission denied. Please type your city.';cityStatus.className='hint error';detect.disabled=false;}, {enableHighAccuracy:false,timeout:12000,maximumAge:0});
@@ -184,7 +349,7 @@
     }
     send.disabled=true;status.textContent='Submitting…';status.className='message';
     const f=new FormData(form);
-    const payload={business_name:f.get('business_name'),area:f.get('area'),service:f.get('service'),preferred_date:f.get('preferred_date'),contact_method:f.get('contact_method'),
+    const payload={business_name:(f.get('business_name')||'').trim()||'User',area:f.get('area'),service:f.get('service'),preferred_date:f.get('preferred_date'),contact_method:f.get('contact_method'),
       contact_country:method.value==='email'?'':selected.iso,contact_dial_code:method.value==='email'?'':selected.dial,
       contact_mobile:method.value==='email'?'':phone.value.trim(),contact_email:method.value==='email'?email.value.trim():'',
       source:f.get('source')||'',requirement:f.get('requirement')||'',contact_consent:f.get('consent')==='yes',
@@ -197,6 +362,9 @@
         const error=typeof info==='string'?info:(Array.isArray(info)?info.map(x=>x.msg).join('; '):'Please check your details and retry.');
         throw Error(error);
       }
+      try{sessionStorage.removeItem(draftKey);}catch(_){/* Submission is already complete. */}
+      const successMethod={whatsapp:'via WhatsApp',call:'by phone',email:'by email'};
+      successContact.textContent=`We’ll contact you ${successMethod[method.value]||''} on ${formatDate(date.value)}.`;
       form.hidden=true;pageIntro.hidden=true;successView.hidden=false;successTitle.focus();
       window.scrollTo({top:0,behavior:'smooth'});
     }catch(err){
