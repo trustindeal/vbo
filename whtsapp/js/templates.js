@@ -44,7 +44,7 @@ async function loadClientInfo() {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/auth/me",
+            "https://app4.vbo.co.in/api/v1/auth/me",
             {
                 headers: {
                     "Authorization": "Bearer " + token
@@ -473,7 +473,7 @@ async function syncMetaTemplates() {
         button.textContent = "↻ Syncing...";
 
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/templates/sync",
+            "https://app4.vbo.co.in/api/v1/whatsapp/templates/sync",
             {
                 method: "POST",
                 headers: {
@@ -532,7 +532,7 @@ document
         try {
 
             await fetch(
-                "https://app.vbo.co.in/api/v1/auth/logout?token=" +
+                "https://app4.vbo.co.in/api/v1/auth/logout?token=" +
                 encodeURIComponent(token),
                 {
                     method: "POST"
@@ -566,7 +566,7 @@ async function submitTemplateToMeta(id) {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/templates/" +
+            "https://app4.vbo.co.in/api/v1/whatsapp/templates/" +
             id +
             "/submit",
             {
@@ -599,7 +599,7 @@ async function submitTemplateToMeta(id) {
 async function loadTemplates() {
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/templates",
+            "https://app4.vbo.co.in/api/v1/whatsapp/templates",
             {
                 method: "GET",
                 headers: {
@@ -721,7 +721,7 @@ async function saveTemplate() {
 
     try {
 
-        const endpoint = "https://app.vbo.co.in/api/v1/whatsapp/templates" +
+        const endpoint = "https://app4.vbo.co.in/api/v1/whatsapp/templates" +
             (editingTemplateId ? "/" + editingTemplateId : "");
         const response = await fetch(
             endpoint,
@@ -861,7 +861,7 @@ async function deleteTemplate(id) {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/templates/" +
+            "https://app4.vbo.co.in/api/v1/whatsapp/templates/" +
             id,
             {
                 method: "DELETE",

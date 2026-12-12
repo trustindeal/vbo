@@ -25,7 +25,7 @@ async function loadInboxTemplates() {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/templates",
+            "https://app4.vbo.co.in/api/v1/whatsapp/templates",
             {
                 headers: {
                     "Authorization": "Bearer " + token
@@ -124,7 +124,7 @@ async function loadContacts() {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/inbox/contacts?archived=" + (showingArchived ? "true" : "false") + "&blocked=" + (showingBlocked ? "true" : "false"),
+            "https://app4.vbo.co.in/api/v1/whatsapp/inbox/contacts?archived=" + (showingArchived ? "true" : "false") + "&blocked=" + (showingBlocked ? "true" : "false"),
             {
                 headers: {
                     "Authorization": "Bearer " + token
@@ -280,7 +280,7 @@ async function openChat(waId) {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/inbox/messages/" +
+            "https://app4.vbo.co.in/api/v1/whatsapp/inbox/messages/" +
             encodeURIComponent(waId) + "?limit=5&offset=0",
             {
                 headers: {
@@ -351,7 +351,7 @@ async function loadOlderMessages() {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/inbox/messages/" +
+            "https://app4.vbo.co.in/api/v1/whatsapp/inbox/messages/" +
             encodeURIComponent(waId) + "?limit=10&offset=" + encodeURIComponent(messageNextOffset),
             { headers: { "Authorization": "Bearer " + token } }
         );
@@ -383,7 +383,7 @@ async function buildInboxAttachmentHtml(message) {
     }
 
     try {
-        const response = await fetch("https://app.vbo.co.in" + mediaPath, {
+        const response = await fetch("https://app4.vbo.co.in" + mediaPath, {
             headers: { "Authorization": "Bearer " + token },
             cache: "no-store"
         });
@@ -739,7 +739,7 @@ function openReactionPicker(anchorEl, waId, targetMeta) {
 }
 
 async function __sendReaction(waId, targetMeta, emoji) {
-    const resp = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/react", {
+    const resp = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/react", {
         method: "POST",
         headers: {
             "Authorization": "Bearer " + (localStorage.getItem("vbonotif_token") || ""),
@@ -855,7 +855,7 @@ function showInboxAlert(message, options) {
 }
 
 async function apiDeleteMessages(waId, messageIds) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/messages/delete", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/messages/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ wa_id: waId, message_ids: messageIds })
@@ -866,7 +866,7 @@ async function apiDeleteMessages(waId, messageIds) {
 }
 
 async function apiRestoreMessages(waId, messageIds) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/messages/restore", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/messages/restore", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ wa_id: waId, message_ids: messageIds })
@@ -877,7 +877,7 @@ async function apiRestoreMessages(waId, messageIds) {
 }
 
 async function apiHideContact(waId) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/contacts/hide", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/contacts/hide", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ wa_id: waId })
@@ -888,7 +888,7 @@ async function apiHideContact(waId) {
 }
 
 async function apiRestoreContact(waId) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/contacts/restore", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/contacts/restore", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ wa_id: waId })
@@ -899,7 +899,7 @@ async function apiRestoreContact(waId) {
 }
 
 async function apiBlockContact(waId) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/contacts/block", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/contacts/block", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ wa_id: waId })
@@ -910,7 +910,7 @@ async function apiBlockContact(waId) {
 }
 
 async function apiUnblockContact(waId) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/contacts/unblock", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/contacts/unblock", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ wa_id: waId })
@@ -921,7 +921,7 @@ async function apiUnblockContact(waId) {
 }
 
 async function apiDeleteInboxContact(contactId, deleteHistory) {
-    const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/inbox/contacts/delete", {
+    const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/contacts/delete", {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
         body: JSON.stringify({ contact_ids: [Number(contactId)], delete_history: Boolean(deleteHistory) })
@@ -1308,7 +1308,7 @@ async function sendMessage() {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/inbox/send",
+            "https://app4.vbo.co.in/api/v1/whatsapp/inbox/send",
             {
                 method: "POST",
                 headers: {
@@ -1644,7 +1644,7 @@ async function uploadSingleAttachment(file, caption) {
     };
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/inbox/send-attachment",
+            "https://app4.vbo.co.in/api/v1/whatsapp/inbox/send-attachment",
             {
                 method: "POST",
                 headers: { "Authorization": "Bearer " + tokenValue },
@@ -1922,7 +1922,7 @@ document.getElementById("searchInput").addEventListener("input", function () {
 document.getElementById("logoutButton").addEventListener("click", async function () {
     try {
         await fetch(
-            "https://app.vbo.co.in/api/v1/auth/logout?token=" +
+            "https://app4.vbo.co.in/api/v1/auth/logout?token=" +
             encodeURIComponent(token),
             { method: "POST" }
         );

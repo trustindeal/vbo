@@ -291,6 +291,55 @@
     </div>
 </section>
 
+<section class="admin-section" id="externalWebhookAdmin">
+    <div class="section-header">
+        <div>
+            <h2>External Incoming Webhooks</h2>
+            <p>Tenant-scoped Direct Meta and approved provider forwarding gateways. New integrations are always created disabled.</p>
+        </div>
+        <button type="button" id="refreshExternalWebhookAdmin" class="refresh-button">Refresh</button>
+    </div>
+    <form id="createExternalWebhookForm" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;padding:16px;border:1px solid #d1d5db;border-radius:10px;background:#f9fafb;">
+        <label>Client
+            <input id="externalClientName" list="externalClientOptions" required maxlength="100" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+            <datalist id="externalClientOptions"></datalist>
+        </label>
+        <label>Provider name
+            <input id="externalProviderName" required maxlength="100" placeholder="Provider label" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+        </label>
+        <label>Mode
+            <select id="externalMode" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+                <option value="provider_forward">Third-Party Provider Forwarding</option>
+                <option value="direct_meta">Direct Meta</option>
+            </select>
+        </label>
+        <label id="externalMetaAppLabel" style="display:none;">Meta app
+            <select id="externalMetaApp" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;"><option value="">Register new Meta app</option></select>
+            <small>Choose an existing app to link another authorized WABA/client to the same callback.</small>
+        </label>
+        <label id="externalMetaAppNameLabel" style="display:none;">New Meta app name (optional)
+            <input id="externalMetaAppName" maxlength="100" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+        </label>
+        <label id="externalMetaSecretLabel" style="display:none;">Meta app signing secret
+            <input id="externalMetaSecret" type="password" autocomplete="new-password" minlength="32" maxlength="512" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+        </label>
+        <label id="externalVerifyTokenLabel" style="display:none;">Verify token (optional)
+            <input id="externalVerifyToken" type="password" autocomplete="new-password" minlength="24" maxlength="256" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+        </label>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="externalCustomerVisible"> Customer may view webhook details</label>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="externalAutomationEnabled"> Allow chatbot automation</label>
+        <label style="display:flex;align-items:center;gap:8px;"><input type="checkbox" id="externalMediaEnabled" checked> Process Meta media IDs</label>
+        <label>Requests per minute
+            <input id="externalRateLimit" type="number" min="1" max="600" value="60" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
+        </label>
+        <div style="display:flex;align-items:end;"><button type="submit" class="refresh-button">Create Disabled Integration</button></div>
+    </form>
+    <p id="externalAdminStatus" role="status" aria-live="polite"></p>
+    <div id="externalCredentialOnce" style="display:none;white-space:pre-wrap;overflow-wrap:anywhere;padding:12px;border:1px solid #f59e0b;border-radius:8px;background:#fffbeb;color:#92400e;font-family:monospace;"></div>
+    <button type="button" class="refresh-button" id="externalClearCredentials" style="display:none;margin-top:8px;">Clear displayed credentials</button>
+    <div id="externalAdminList" style="display:grid;gap:14px;margin-top:16px;"></div>
+</section>
+
 <div id="editClientModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:10000;align-items:center;justify-content:center;padding:20px;">
     <div style="background:#fff;width:min(720px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.2);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
@@ -845,6 +894,5 @@ document.addEventListener("keydown", function(event) {
 </script>
 </body>
 </html>
-
 
 

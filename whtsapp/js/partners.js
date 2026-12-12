@@ -1,5 +1,5 @@
 (function(){
-  var API = "https://app.vbo.co.in/api/v1/auth";
+  var API = "https://app4.vbo.co.in/api/v1/auth";
   var PAGES = [
     { key: "inbox",        label: "Inbox",              locked: true  },
     { key: "dashboard",    label: "Dashboard",          locked: false },

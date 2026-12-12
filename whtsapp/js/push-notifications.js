@@ -7,7 +7,7 @@
     "use strict";
 
     const SW_PATH = "sw.js";
-    const API_BASE = "https://app.vbo.co.in/api/v1/whatsapp/push";
+    const API_BASE = "https://app4.vbo.co.in/api/v1/whatsapp/push";
     const LS_KEY = "vbonotif_push_enabled";
 
     let swRegistration = null;

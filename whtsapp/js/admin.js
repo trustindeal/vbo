@@ -1,6 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
 
-    const API_BASE = "https://app.vbo.co.in/api/v1";
+    const API_BASE = "https://app4.vbo.co.in/api/v1";
     const token = localStorage.getItem("vbonotif_admin_token");
 
     const refreshButton = document.getElementById("refreshRequests");
@@ -702,7 +702,7 @@ function setupMessageTrendControls() {
 }
 
 async function loadMessageTrend() {
-    const API_BASE = "https://app.vbo.co.in/api/v1";
+    const API_BASE = "https://app4.vbo.co.in/api/v1";
     const adminToken = localStorage.getItem("vbonotif_admin_token");
     const canvas = document.getElementById("messageTrendChart");
     if (!canvas || typeof Chart === "undefined") return;
@@ -855,7 +855,7 @@ document.addEventListener("input", function (event) {
    ======================================================== */
 
 (function () {
-    const API_BASE_CLIENTS = "https://app.vbo.co.in/api/v1";
+    const API_BASE_CLIENTS = "https://app4.vbo.co.in/api/v1";
     const adminToken = localStorage.getItem("vbonotif_admin_token");
 
     function escapeClientHtml(value) { return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;"); }
@@ -1079,6 +1079,262 @@ document.addEventListener("input", function (event) {
     }
 })();
 
+(function () {
+    const apiBase = "https://app4.vbo.co.in/api/v1/whatsapp/admin";
+    const token = localStorage.getItem("vbonotif_admin_token");
+    const form = document.getElementById("createExternalWebhookForm");
+    const list = document.getElementById("externalAdminList");
+    const status = document.getElementById("externalAdminStatus");
+    const once = document.getElementById("externalCredentialOnce");
+    const refresh = document.getElementById("refreshExternalWebhookAdmin");
+    const mode = document.getElementById("externalMode");
+    const metaApp = document.getElementById("externalMetaApp");
+    const clearCredentials = document.getElementById("externalClearCredentials");
+    if (!form || !list || !status || !refresh || !mode || !metaApp || !clearCredentials) return;
+
+    function headers(json) {
+        const value = { "Authorization": "Bearer " + token, "Accept": "application/json" };
+        if (json) value["Content-Type"] = "application/json";
+        return value;
+    }
+
+    async function responseData(response) {
+        const data = await response.json().catch(function () { return {}; });
+        if (!response.ok) throw new Error(data.detail || "Request failed with HTTP " + response.status);
+        return data;
+    }
+
+    function updateModeFields() {
+        const direct = mode.value === "direct_meta";
+        const newApp = direct && !metaApp.value;
+        document.getElementById("externalMetaAppLabel").style.display = direct ? "block" : "none";
+        document.getElementById("externalMetaAppNameLabel").style.display = newApp ? "block" : "none";
+        document.getElementById("externalMetaSecretLabel").style.display = newApp ? "block" : "none";
+        document.getElementById("externalVerifyTokenLabel").style.display = newApp ? "block" : "none";
+        document.getElementById("externalMetaSecret").required = newApp;
+        if (!newApp) {
+            document.getElementById("externalMetaSecret").value = "";
+            document.getElementById("externalVerifyToken").value = "";
+        }
+    }
+
+    function hideCredentials() {
+        once.textContent = "";
+        once.style.display = "none";
+        clearCredentials.style.display = "none";
+    }
+    clearCredentials.addEventListener("click", hideCredentials);
+    function showOneTimeCredentials(data) {
+        hideCredentials();
+        const lines = data.generated_hmac_secret || data.generated_verify_token ? ["Copy credentials now. They will not be shown again."] : ["Existing Meta app credentials remain unchanged."];
+        if (data.generated_hmac_secret) lines.push("HMAC secret: " + data.generated_hmac_secret);
+        if (data.generated_verify_token) lines.push("Meta verify token: " + data.generated_verify_token);
+        if (data.integration?.webhook_url) lines.push("Webhook URL: " + data.integration.webhook_url);
+        once.textContent = lines.join("\n");
+        once.style.display = "block";
+        clearCredentials.style.display = "inline-block";
+    }
+
+    function checkbox(label, checked) {
+        const wrapper = document.createElement("label");
+        wrapper.style.cssText = "display:flex;align-items:center;gap:7px;";
+        const input = document.createElement("input");
+        input.type = "checkbox";
+        input.checked = Boolean(checked);
+        wrapper.append(input, document.createTextNode(label));
+        return { wrapper, input };
+    }
+
+    function button(label, handler, danger) {
+        const item = document.createElement("button");
+        item.type = "button";
+        item.className = "refresh-button";
+        item.textContent = label;
+        if (danger) item.style.color = "#b91c1c";
+        item.addEventListener("click", handler);
+        return item;
+    }
+
+    function render(items) {
+        list.replaceChildren();
+        items.forEach(function (item) {
+            const card = document.createElement("article");
+            card.style.cssText = "padding:16px;border:1px solid #d1d5db;border-radius:10px;background:#fff;";
+            const title = document.createElement("h3");
+            title.textContent = item.client_name + " — " + item.provider_name;
+            const summary = document.createElement("p");
+            summary.textContent = item.mode + " / " + item.adapter + " / credential v" + item.secret_version + (item.meta_app_label ? " / Shared app: " + item.meta_app_label : "");
+            const url = document.createElement("textarea");
+            url.readOnly = true;
+            url.rows = 2;
+            url.value = item.webhook_url;
+            url.style.cssText = "width:100%;box-sizing:border-box;padding:9px;";
+            const controls = document.createElement("div");
+            controls.style.cssText = "display:flex;gap:14px;flex-wrap:wrap;margin:12px 0;";
+            const enabled = checkbox("Enabled", item.enabled);
+            const exclusive = checkbox("Confirmed: no other active source handles these events", item.source_exclusive_confirmed);
+            const visible = checkbox("Customer visible", item.customer_visible);
+            const automation = checkbox("Chatbot automation", item.automation_enabled);
+            const media = checkbox("Media", item.media_enabled);
+            const rate = document.createElement("input");
+            rate.type = "number";
+            rate.min = "1";
+            rate.max = "600";
+            rate.value = item.rate_limit_per_minute;
+            rate.title = "Requests per minute";
+            rate.style.width = "90px";
+            controls.append(enabled.wrapper, exclusive.wrapper, visible.wrapper, automation.wrapper, media.wrapper, rate);
+            const actions = document.createElement("div");
+            actions.style.cssText = "display:flex;gap:8px;flex-wrap:wrap;";
+
+            actions.append(
+                button("Copy URL", async function () {
+                    try { await navigator.clipboard.writeText(item.webhook_url); status.textContent = "Webhook URL copied."; }
+                    catch (error) { url.focus(); url.select(); status.textContent = "Press Ctrl+C to copy the selected URL."; }
+                }),
+                button("Save", async function () {
+                    try {
+                        const response = await fetch(apiBase + "/external-integrations/" + item.id, {
+                            method: "PUT", headers: headers(true), body: JSON.stringify({
+                                enabled: enabled.input.checked,
+                                source_exclusive_confirmed: exclusive.input.checked,
+                                customer_visible: visible.input.checked,
+                                automation_enabled: automation.input.checked,
+                                media_enabled: media.input.checked,
+                                rate_limit_per_minute: Number(rate.value)
+                            })
+                        });
+                        await responseData(response);
+                        status.textContent = "Integration settings saved.";
+                        await load();
+                    } catch (error) { status.textContent = error.message; }
+                }),
+                button("Rotate", async function () {
+                    const direct = item.mode === "direct_meta";
+                    if (!await window.VBOUI.confirm(direct ? "Rotate this Meta app credential and disable ALL linked external mappings? This does not change Meta or the native callback." : "Rotate credentials and disable this integration?")) return;
+                    const payload = {};
+                    if (direct) {
+                        mode.value = "direct_meta";
+                        metaApp.value = "";
+                        updateModeFields();
+                        status.textContent = "Enter the new app secret in the create form (do not submit it), then click Rotate again.";
+                        document.getElementById("externalMetaSecret").focus();
+                        payload.signing_secret = document.getElementById("externalMetaSecret").value;
+                        payload.verify_token = document.getElementById("externalVerifyToken").value || null;
+                        if (!payload.signing_secret) return;
+                    }
+                    try {
+                        const response = await fetch(apiBase + "/external-integrations/" + item.id + "/rotate", {
+                            method: "POST", headers: headers(true), body: JSON.stringify(payload)
+                        });
+                        const data = await responseData(response);
+                        showOneTimeCredentials(data);
+                        document.getElementById("externalMetaSecret").value = "";
+                        document.getElementById("externalVerifyToken").value = "";
+                        status.textContent = "Credentials rotated; affected mappings are disabled.";
+                        await load();
+                    } catch (error) { status.textContent = error.message; }
+                }),
+                button("Diagnostics", async function () {
+                    try {
+                        const response = await fetch(apiBase + "/external-integrations/" + item.id + "/diagnostics", { headers: headers(false) });
+                        const data = await responseData(response);
+                        status.textContent = "Diagnostics loaded for " + item.provider_name + ": " + JSON.stringify({
+                            queue_counts: data.queue_counts,
+                            delivery_counts: data.delivery_counts,
+                            recent_events: (data.events || []).slice(0, 10)
+                        });
+                    } catch (error) { status.textContent = error.message; }
+                }),
+                button("Delete", async function () {
+                    if (!await window.VBOUI.confirm(item.mode === "direct_meta" ? "Remove this client mapping? The shared app credential remains." : "Delete this external integration and its gateway credential?")) return;
+                    try {
+                        const response = await fetch(apiBase + "/external-integrations/" + item.id, { method: "DELETE", headers: headers(false) });
+                        await responseData(response);
+                        status.textContent = "Integration deleted.";
+                        await load();
+                    } catch (error) { status.textContent = error.message; }
+                }, true)
+            );
+            card.append(title, summary, url, controls, actions);
+            list.appendChild(card);
+        });
+        if (!items.length) status.textContent = "No external integrations configured.";
+    }
+
+    async function load() {
+        refresh.disabled = true;
+        try {
+            const response = await fetch(apiBase + "/external-integrations", { headers: headers(false) });
+            const data = await responseData(response);
+            const previousApp = metaApp.value;
+            metaApp.replaceChildren(new Option("Register new Meta app", ""));
+            (data.meta_apps || []).forEach(function (app) { metaApp.add(new Option(app.label + " (v" + app.secret_version + ")", app.id)); });
+            metaApp.value = Array.from(metaApp.options).some(o => o.value === previousApp) ? previousApp : "";
+            updateModeFields();
+            render(Array.isArray(data.integrations) ? data.integrations : []);
+        } catch (error) {
+            status.textContent = error.message;
+        } finally {
+            refresh.disabled = false;
+        }
+    }
+
+    async function loadClientOptions() {
+        try {
+            const response = await fetch(apiBase + "/clients", { headers: headers(false) });
+            const data = await responseData(response);
+            const target = document.getElementById("externalClientOptions");
+            target.replaceChildren();
+            (data.clients || []).forEach(function (client) {
+                const option = document.createElement("option");
+                option.value = client.client_name || client.name || "";
+                target.appendChild(option);
+            });
+        } catch (error) {
+            status.textContent = "Client list unavailable: " + error.message;
+        }
+    }
+
+    form.addEventListener("submit", async function (event) {
+        event.preventDefault();
+        hideCredentials();
+        const direct = mode.value === "direct_meta";
+        const payload = {
+            client_name: document.getElementById("externalClientName").value.trim(),
+            provider_name: document.getElementById("externalProviderName").value.trim(),
+            mode: mode.value,
+            adapter: direct ? "meta" : "canonical_v1",
+            meta_app_id: direct ? (metaApp.value || null) : null,
+            meta_app_label: direct && !metaApp.value ? (document.getElementById("externalMetaAppName").value.trim() || null) : null,
+            signing_secret: direct && !metaApp.value ? document.getElementById("externalMetaSecret").value : null,
+            verify_token: direct && !metaApp.value ? (document.getElementById("externalVerifyToken").value || null) : null,
+            customer_visible: document.getElementById("externalCustomerVisible").checked,
+            automation_enabled: document.getElementById("externalAutomationEnabled").checked,
+            media_enabled: document.getElementById("externalMediaEnabled").checked,
+            rate_limit_per_minute: Number(document.getElementById("externalRateLimit").value)
+        };
+        try {
+            const response = await fetch(apiBase + "/external-integrations", {
+                method: "POST", headers: headers(true), body: JSON.stringify(payload)
+            });
+            const data = await responseData(response);
+            showOneTimeCredentials(data);
+            document.getElementById("externalMetaSecret").value = "";
+            document.getElementById("externalVerifyToken").value = "";
+            status.textContent = "Disabled integration created. Update the provider, then enable it explicitly.";
+            await load();
+        } catch (error) { status.textContent = error.message; }
+    });
+
+    mode.addEventListener("change", updateModeFields);
+    metaApp.addEventListener("change", updateModeFields);
+    refresh.addEventListener("click", load);
+    updateModeFields();
+    loadClientOptions();
+    load();
+})();
+
 
 
 
@@ -1087,7 +1343,7 @@ document.addEventListener("input", function (event) {
    ======================================================== */
 
 (function () {
-    const editApiBase = "https://app.vbo.co.in/api/v1";
+    const editApiBase = "https://app4.vbo.co.in/api/v1";
 
     function paiseToInr(value) {
         const paise = Number.isSafeInteger(Number(value)) ? Number(value) : 0;
@@ -1426,7 +1682,7 @@ async function deleteClient(clientName) {
 
     try {
         const response = await fetch(
-            "https://app.vbo.co.in/api/v1/whatsapp/admin/clients/" +
+            "https://app4.vbo.co.in/api/v1/whatsapp/admin/clients/" +
             encodeURIComponent(clientName),
             {
                 method: "DELETE",
@@ -1477,7 +1733,7 @@ document.addEventListener("click", function (event) {
    ======================================================== */
 
 (function () {
-    const metaApiBase = "https://app.vbo.co.in/api/v1";
+    const metaApiBase = "https://app4.vbo.co.in/api/v1";
 
     function getMetaToken() {
         return localStorage.getItem("vbonotif_admin_token");
@@ -1864,7 +2120,7 @@ document.addEventListener("click", function (event) {
    ADMIN SCHEDULER / MPS SETTINGS
    ======================================================== */
 (function () {
-    const settingsApiBase = "https://app.vbo.co.in/api/v1";
+    const settingsApiBase = "https://app4.vbo.co.in/api/v1";
     const settingsToken = localStorage.getItem("vbonotif_admin_token");
 
     function setupSchedulerSettingsStyles() {
@@ -2044,7 +2300,7 @@ document.addEventListener("click", function (event) {
    ======================================================== */
 
 (function () {
-    const adminScheduleApiBase = "https://app.vbo.co.in/api/v1";
+    const adminScheduleApiBase = "https://app4.vbo.co.in/api/v1";
     let adminSchedules = [];
     let adminScheduleTab = "upcoming";
 

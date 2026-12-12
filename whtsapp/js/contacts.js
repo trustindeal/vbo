@@ -2,7 +2,7 @@ const token = localStorage.getItem("vbonotif_token");
 
 if (!token) window.location.href = "index.html";
 
-const API_BASE = "https://app.vbo.co.in/api/v1/whatsapp";
+const API_BASE = "https://app4.vbo.co.in/api/v1/whatsapp";
 let allContacts = [];
 let selectedContactIds = new Set();
 let pendingDeleteIds = [];

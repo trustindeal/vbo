@@ -17,7 +17,7 @@
         status.textContent = "Loading events...";
         try {
             const response = await fetch(
-                "https://app.vbo.co.in/api/v1/whatsapp/meta-events?limit=100",
+                "https://app4.vbo.co.in/api/v1/whatsapp/meta-events?limit=100",
                 { headers: { "Authorization": "Bearer " + token, "Accept": "application/json" } }
             );
             const data = await response.json().catch(function () { return {}; });

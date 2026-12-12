@@ -1,7 +1,7 @@
 (() => {
     "use strict";
 
-    const API_URL = "https://app.vbo.co.in/api/v1/whatsapp/admin/stats/analytics";
+    const API_URL = "https://app4.vbo.co.in/api/v1/whatsapp/admin/stats/analytics";
     const charts = {};
 
     const money = value => value == null

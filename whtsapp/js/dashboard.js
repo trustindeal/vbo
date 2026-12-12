@@ -1,5 +1,5 @@
 const token = localStorage.getItem("vbonotif_token");
-const API_BASE = "https://app.vbo.co.in/api/v1";
+const API_BASE = "https://app4.vbo.co.in/api/v1";
 
 if (!token) {
     window.location.href = "index.html";

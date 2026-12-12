@@ -40,7 +40,7 @@
         }
         loadButton.disabled = true;
         try {
-            const response = await fetch("https://app.vbo.co.in/api/v1/whatsapp/public/templates", {
+            const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/public/templates", {
                 headers: { "X-Client-ID": "VBO Organiser", "X-API-Key": key }
             });
             const raw = await response.text();
@@ -88,7 +88,7 @@
             return;
         }
 
-        const url = new URL("https://app.vbo.co.in/api/v1/whatsapp/public/send-template");
+        const url = new URL("https://app4.vbo.co.in/api/v1/whatsapp/public/send-template");
         url.searchParams.set("template_name", template);
         url.searchParams.set("language", language);
         url.searchParams.set("recipients", recipients[0]);
@@ -129,7 +129,7 @@
 
             try {
                 const response = await fetch(
-                    "https://app.vbo.co.in/api/v1/whatsapp/public/client/api-key/regenerate",
+                    "https://app4.vbo.co.in/api/v1/whatsapp/public/client/api-key/regenerate",
                     {
                         method: "POST",
                         headers: {
@@ -166,9 +166,96 @@
             }
         });
     }
+
+    const externalRefresh = document.getElementById("refreshExternalWebhooks");
+    const externalStatus = document.getElementById("externalWebhookStatus");
+    const externalList = document.getElementById("externalWebhookList");
+
+    function externalAuthSummary(item) {
+        if (item.mode === "direct_meta") {
+            return "Meta X-Hub-Signature-256 verification. Callback verification token is managed by your administrator.";
+        }
+        return "Sign timestamp + nonce + raw body with HMAC-SHA256. Send X-VBO-Timestamp, X-VBO-Nonce and X-VBO-Signature.";
+    }
+
+    function renderExternalWebhooks(items) {
+        externalList.replaceChildren();
+        items.forEach(function (item) {
+            const card = document.createElement("article");
+            card.className = "panel";
+
+            const title = document.createElement("h3");
+            title.textContent = item.provider_name + " — " + (item.enabled ? "Enabled" : "Disabled");
+            card.appendChild(title);
+
+            const mode = document.createElement("p");
+            mode.textContent = "Mode: " + item.mode + " | Adapter: " + item.adapter;
+            card.appendChild(mode);
+
+            const urlLabel = document.createElement("label");
+            urlLabel.textContent = item.mode === "direct_meta" ? "Shared Meta app callback (administrator-managed)" : "Unique webhook URL";
+            const url = document.createElement("textarea");
+            url.className = "integration-field";
+            url.rows = 2;
+            url.readOnly = true;
+            url.value = item.webhook_url;
+            const copy = document.createElement("button");
+            copy.type = "button";
+            copy.className = "integration-button";
+            copy.textContent = "Copy Webhook URL";
+            copy.addEventListener("click", async function () {
+                try {
+                    await navigator.clipboard.writeText(item.webhook_url);
+                    externalStatus.textContent = "Webhook URL copied.";
+                } catch (error) {
+                    url.focus();
+                    url.select();
+                    externalStatus.textContent = "Press Ctrl+C to copy the selected URL.";
+                }
+            });
+            card.append(urlLabel, url, copy);
+
+            const auth = document.createElement("p");
+            auth.className = "integration-note";
+            auth.textContent = externalAuthSummary(item);
+            card.appendChild(auth);
+            externalList.appendChild(card);
+        });
+    }
+
+    async function loadExternalWebhooks() {
+        if (!externalRefresh || !externalStatus || !externalList) return;
+        externalRefresh.disabled = true;
+        externalStatus.textContent = "Loading incoming webhook details…";
+        try {
+            const response = await fetch(
+                "https://app4.vbo.co.in/api/v1/whatsapp/external/integrations",
+                { headers: { "Authorization": "Bearer " + token, "Accept": "application/json" } }
+            );
+            const data = await response.json().catch(function () { return {}; });
+            if (response.status === 403) {
+                externalList.replaceChildren();
+                externalStatus.textContent = data.detail || "Incoming webhook access is not enabled by your administrator.";
+                return;
+            }
+            if (!response.ok) throw new Error(data.detail || "Could not load incoming webhook details.");
+            const items = Array.isArray(data.integrations) ? data.integrations : [];
+            renderExternalWebhooks(items);
+            externalStatus.textContent = items.length ? "Webhook details loaded." : "No incoming webhook integrations are available.";
+        } catch (error) {
+            externalList.replaceChildren();
+            externalStatus.textContent = error.message || "Incoming webhook details could not be loaded.";
+        } finally {
+            externalRefresh.disabled = false;
+        }
+    }
+
+    if (externalRefresh) externalRefresh.addEventListener("click", loadExternalWebhooks);
+    document.querySelector('[data-tab="external-webhooks"]')?.addEventListener("click", loadExternalWebhooks);
+
     document.getElementById("logoutButton").addEventListener("click", async function () {
         try {
-            await fetch("https://app.vbo.co.in/api/v1/auth/logout?token=" + encodeURIComponent(token), {
+            await fetch("https://app4.vbo.co.in/api/v1/auth/logout?token=" + encodeURIComponent(token), {
                 method: "POST"
             });
         } catch (error) {

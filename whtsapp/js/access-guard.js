@@ -39,7 +39,7 @@
   }
 
   // STEP 2: fresh check in background (owner may have changed permissions)
-  fetch("https://app.vbo.co.in/api/v1/auth/me", { headers: { "Authorization": "Bearer " + tok } })
+  fetch("https://app4.vbo.co.in/api/v1/auth/me", { headers: { "Authorization": "Bearer " + tok } })
     .then(function(r) { return r.ok ? r.json() : null; })
     .then(function(data) {
       if (!data) return;

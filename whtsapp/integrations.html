@@ -55,6 +55,7 @@
                 <button class="active" data-tab="documentation">API Documentation</button>
                 <button data-tab="generator">URL Generator</button>
                 <button data-tab="credentials">Credentials</button>
+                <button data-tab="external-webhooks">Incoming Webhooks</button>
             </div>
 
             <section id="meta-events" class="panel integration-section">
@@ -73,9 +74,9 @@
                 <h2>API Documentation</h2>
                 <p class="integration-note">Use the API from your own server or software. Keep your API key on the server; never place it in a public webpage, URL, or shared code.</p>
                 <h3>List approved templates</h3>
-                <div class="integration-code">GET https://app.vbo.co.in/api/v1/whatsapp/public/templates</div>
+                <div class="integration-code">GET https://app4.vbo.co.in/api/v1/whatsapp/public/templates</div>
                 <h3>Send a template</h3>
-                <div class="integration-code">POST https://app.vbo.co.in/api/v1/whatsapp/public/send-template</div>
+                <div class="integration-code">POST https://app4.vbo.co.in/api/v1/whatsapp/public/send-template</div>
                 <h3>Required headers</h3>
                 <div class="integration-code">X-Client-ID: YOUR_CLIENT_ID
 X-API-Key: YOUR_API_KEY
@@ -119,6 +120,14 @@ Content-Type: application/json</div>
                 <textarea class="integration-field" id="generatedApiKey" rows="3" readonly autocomplete="off" placeholder="Your newly generated key will appear here once."></textarea>
                 <button class="integration-button" id="copyApiKey" type="button" disabled>Copy API Key</button>
                 <p class="integration-note">Never share this key publicly or put it in a browser URL. If lost, regenerate it; the old key will stop working.</p>
+            </section>
+
+            <section id="external-webhooks" class="panel integration-section">
+                <h2>Incoming Webhooks</h2>
+                <p class="integration-note">Receive WhatsApp events through your administrator-approved external provider integration. Credentials are never displayed here.</p>
+                <button class="integration-button" id="refreshExternalWebhooks" type="button">Refresh</button>
+                <p id="externalWebhookStatus" role="status" aria-live="polite">Open this tab to load your permitted webhook details.</p>
+                <div id="externalWebhookList"></div>
             </section>
         </section>
     </main>
