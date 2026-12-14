@@ -291,6 +291,13 @@
     </div>
 </section>
 
+<section class="panel" id="coexPilot" style="margin-bottom:24px;">
+  <div class="panel-header"><div><h2>WhatsApp Coexistence Pilot</h2><p>Dedicated test client. Receive only; API sending disabled.</p></div></div>
+  <div style="padding:16px;"><p>Existing WhatsApp Business App: +91 70079 02103</p>
+  <button type="button" class="refresh-button" id="coexPilotPrepare">Check readiness</button>
+  <button type="button" class="refresh-button" id="coexPilotLaunch" disabled>Connect WhatsApp Business App</button>
+  <p id="coexPilotStatus" role="status" aria-live="polite">Not activated. Check readiness first.</p></div>
+</section>
 <section class="admin-section" id="externalWebhookAdmin">
     <div class="section-header">
         <div>
@@ -892,6 +899,7 @@ document.addEventListener("keydown", function(event) {
     }
 });
 </script>
+<script src="js/coexistence-pilot.js?v=20261214-coex06r1"></script>
 </body>
 </html>
 
