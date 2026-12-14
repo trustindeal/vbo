@@ -308,7 +308,7 @@ document.addEventListener("DOMContentLoaded", function () {
                 let remarkHtml = escapeHtml(item.remark || "—");
                 let actionHtml = "—";
 
-                if (item.status === "pending") {
+                if (item.status === "pending" && typeof item.client_id === "string" && item.client_id) {
 
                     approvedAmountHtml = `
                         <input
@@ -338,6 +338,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         <div class="recharge-actions">
                             <button
                                 class="approve-button"
+                                data-client-id="${escapeHtml(item.client_id)}"
                                 data-request-id="${item.id}"
                             >
                                 Approve
@@ -345,6 +346,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                             <button
                                 class="reject-button"
+                                data-client-id="${escapeHtml(item.client_id)}"
                                 data-request-id="${item.id}"
                             >
                                 Reject
@@ -411,17 +413,11 @@ document.addEventListener("DOMContentLoaded", function () {
                             button.dataset.requestId
                         );
 
-                        const amountInput = document.querySelector(
-                            '.approved-amount-input[data-request-id="' +
-                            requestId +
-                            '"]'
-                        );
-
-                        const remarkInput = document.querySelector(
-                            '.remark-input[data-request-id="' +
-                            requestId +
-                            '"]'
-                        );
+                        const row = button.closest("tr");
+                        const clientId = button.dataset.clientId;
+                        if (!row || !clientId) return;
+                        const amountInput = row.querySelector(".approved-amount-input");
+                        const remarkInput = row.querySelector(".remark-input");
 
                         const approvedAmount = Number(
                             amountInput ? amountInput.value : 0
@@ -432,6 +428,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             : "";
 
                         approveRequest(
+                            clientId,
                             requestId,
                             approvedAmount,
                             remark
@@ -452,7 +449,7 @@ document.addEventListener("DOMContentLoaded", function () {
                             button.dataset.requestId
                         );
 
-                        rejectRequest(requestId);
+                        if (button.dataset.clientId) rejectRequest(button.dataset.clientId, requestId);
                     }
                 );
             }
@@ -460,6 +457,7 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     async function approveRequest(
+        clientId,
         requestId,
         approvedAmount,
         remark
@@ -471,7 +469,7 @@ document.addEventListener("DOMContentLoaded", function () {
         }
 
         const confirmed = await window.VBOUI.confirm(
-            "Approve this recharge request?\n\n" +
+            "Approve this recharge request?\n\nClient: " + clientId + "\n" +
             "Approved amount: ₹" +
             approvedAmount.toFixed(2) +
             "\n\n" +
@@ -494,6 +492,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
+                        client_id: clientId,
                         request_id: requestId,
                         approved_amount: approvedAmount,
                         remark: remark
@@ -538,10 +537,10 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
-    async function rejectRequest(requestId) {
+    async function rejectRequest(clientId, requestId) {
 
         const confirmed = await window.VBOUI.confirm(
-            "Reject this recharge request?\n\n" +
+            "Reject this recharge request?\n\nClient: " + clientId + "\n" +
             "No amount will be added to the client's wallet."
         );
 
@@ -561,6 +560,7 @@ document.addEventListener("DOMContentLoaded", function () {
                         "Content-Type": "application/json"
                     },
                     body: JSON.stringify({
+                        client_id: clientId,
                         request_id: requestId
                     })
                 }
