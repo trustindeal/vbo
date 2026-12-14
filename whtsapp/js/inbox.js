@@ -1,4 +1,4 @@
-﻿const token = localStorage.getItem("vbonotif_token");
+const token = localStorage.getItem("vbonotif_token");
 
 if (!token) {
     window.location.href = "index.html";
@@ -1289,7 +1289,53 @@ function closeContactMenu() {
     contactMenuEl = null;
 }
 
+async function coexSendMessage() {
+    const input = document.getElementById("messageInput");
+    const button = document.getElementById("sendButton");
+    const peer = selectedWaId;
+    const message = input.value.trim();
+    const reply = (__replyState && __replyState.targetMeta) || null;
+    if (button.disabled || !peer || !message) return;
+    button.disabled = true;
+    try {
+        // Store only a digest and request ID, not the message content.
+        const bytes = new TextEncoder().encode(JSON.stringify(["organiser",peer,message,reply]));
+        const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)), x => x.toString(16).padStart(2,"0")).join("");
+        const key = "vbo_coex_pending:" + digest;
+        let id = sessionStorage.getItem(key);
+        if (!id) { id = crypto.randomUUID(); sessionStorage.setItem(key,id); }
+        const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/send", {
+            method:"POST", headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+            body:JSON.stringify({wa_id:peer,message:message,reply_to_meta_id:reply,request_id:id})
+        });
+        const data = await response.json();
+        const receipt = data.meta_response || {};
+        if (response.ok && data.success === true && receipt.outcome === "accepted" && receipt.billing_status === "captured") {
+            sessionStorage.removeItem(key);
+            if (selectedWaId === peer && input.value.trim() === message && (((__replyState && __replyState.targetMeta) || null) === reply)) {
+                input.value = "";
+                if (typeof __closeReplyBar === "function") __closeReplyBar();
+            }
+            if (selectedWaId === peer) await openChat(peer);
+            return;
+        }
+        if (receipt.outcome === "rejected" && ["blocked","released"].includes(receipt.billing_status)) {
+            sessionStorage.removeItem(key);
+            alert("Message not sent. Check your wallet or account before retrying.");
+            return;
+        }
+        alert("Sending not confirmed. Request ID retained. Do not change the message or resend from another tab until checked.");
+    } catch (error) {
+        console.error(error);
+        alert("Sending not confirmed. Check the conversation before retrying.");
+    } finally {
+        button.disabled = false;
+        input.focus();
+    }
+}
+
 async function sendMessage() {
+    if (localStorage.getItem("vbonotif_client") === "organiser") return coexSendMessage();
     const input = document.getElementById("messageInput");
     const button = document.getElementById("sendButton");
 
