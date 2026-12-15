@@ -900,7 +900,7 @@ document.addEventListener("input", function (event) {
             const table = tableBody.closest("table");
             const headerRow = table ? table.querySelector("thead tr") : null;
             if (headerRow) {
-                headerRow.innerHTML = "<th>Client</th><th>Status</th><th>Meta Status</th><th>Action</th>";
+                headerRow.innerHTML = "<th>Client</th><th>Status</th><th>WhatsApp</th><th>Actions</th>";
             }
 
             if (!clients.length) {
@@ -910,20 +910,32 @@ document.addEventListener("input", function (event) {
             }
 
             tableBody.innerHTML = clients.map(function (client) {
+                const clientName = escapeClientHtml(client.client_name || "");
+                const isCoexistence = client.connection_mode === "coexistence";
+                let connectionState;
+
+                if (isCoexistence) {
+                    const needsAttention = client.meta_status !== "coexistence_linked";
+                    connectionState =
+                        '<span class="connection-badge ' + (needsAttention ? "is-warning" : "is-coexistence") + '">' +
+                        (needsAttention ? "Coexistence · Action needed" : "Coexistence · Connected") +
+                        '</span><div class="connection-meta">' +
+                        (client.coex_sending_enabled ? "API sending enabled" : "API sending disabled") +
+                        "</div>";
+                } else if (client.meta_status === "active") {
+                    connectionState = '<span class="connection-badge is-linked">Meta Cloud API · Active</span>';
+                } else if (client.meta_status === "inactive") {
+                    connectionState = '<span class="connection-badge is-warning">Meta Cloud API · Inactive</span>';
+                } else {
+                    connectionState = '<span class="connection-badge is-unlinked">Meta Cloud API · Setup required</span>';
+                }
+
                 return `
                     <tr>
                         <td>${escapeClientHtml(client.client_name || "—")}</td>
-                                                <td>${escapeClientHtml(client.status || "—")}</td>
-                        <td>
-                            ${
-                                client.meta_status === "active"
-                                    ? '<span style="display:inline-block;padding:4px 10px;border-radius:12px;background:#dcfce7;color:#166534;font-size:12px;font-weight:600;">Active</span>'
-                                    : client.meta_status === "inactive"
-                                        ? '<span style="display:inline-block;padding:4px 10px;border-radius:12px;background:#fee2e2;color:#991b1b;font-size:12px;font-weight:600;">Inactive</span>'
-                                        : '<span style="display:inline-block;padding:4px 10px;border-radius:12px;background:#f3f4f6;color:#6b7280;font-size:12px;font-weight:600;">Not Linked</span>'
-                            }
-                        </td>
-                        <td><button type="button" class="refresh-button link-meta-button" data-client-name="${escapeClientHtml(client.client_name || "")}">🔗 Link Meta</button> <button type="button" class="refresh-button meta-diagnostics-button" data-client-name="${escapeClientHtml(client.client_name || "")}">Diagnostics</button> <button type="button" class="refresh-button edit-client-button" data-client-name="${escapeClientHtml(client.client_name || "")}">Edit</button> <button type="button" class="refresh-button delete-client-button" data-client-name="${escapeClientHtml(client.client_name || "")}">Delete</button></td>
+                        <td>${escapeClientHtml(client.status || "—")}</td>
+                        <td>${connectionState}</td>
+                        <td><div class="client-actions"><button type="button" class="refresh-button ${isCoexistence ? "coex-manage-button" : "link-meta-button"}" data-client-name="${clientName}">Manage Connection</button><button type="button" class="refresh-button meta-diagnostics-button" data-client-name="${clientName}">Diagnostics</button><button type="button" class="refresh-button edit-client-button" data-client-name="${clientName}">Edit</button><button type="button" class="refresh-button delete-client-button" ${isCoexistence ? 'disabled title="Complete safe WhatsApp offboarding before deleting this client"' : ""} data-client-name="${clientName}">Delete</button></div></td>
                     </tr>
                 `;
             }).join("");
@@ -931,7 +943,7 @@ document.addEventListener("input", function (event) {
         } catch (error) {
             console.error("Client list error:", error);
             tableBody.innerHTML =
-                '<tr><td colspan="3" class="empty-state">Could not load clients.</td></tr>';
+                '<tr><td colspan="4" class="empty-state">Could not load clients.</td></tr>';
         }
     }
 
@@ -954,6 +966,10 @@ document.addEventListener("input", function (event) {
         if (!form) return;
 
         const formData = new FormData(form);
+        const connectionMode = formData.get("connection_mode") === "coexistence"
+            ? "coexistence"
+            : "native";
+        const isCoexistence = connectionMode === "coexistence";
 
         const payload = {
             client_name: formData.get("client_name").trim(),
@@ -961,20 +977,21 @@ document.addEventListener("input", function (event) {
             password: formData.get("password"),
             phone_number: formData.get("phone_number").trim(),
             display_name: formData.get("display_name").trim(),
-            initial_balance: Number(formData.get("initial_balance") || 0),
+            connection_mode: connectionMode,
+            initial_balance: isCoexistence ? 0 : Number(formData.get("initial_balance") || 0),
             validity_days: Number(formData.get("validity_days") || 30),
             text_message_24h: Number(formData.get("text_message_24h") || 0),
             template_marketing: Number(formData.get("template_marketing") || 0),
             template_other: Number(formData.get("template_other") || 0),
             minimum_recharge: Number(formData.get("minimum_recharge") || 0),
             upi_id: formData.get("upi_id").trim(),
-            bot_enabled: formData.get("bot_enabled") === "on",
-            bot_expires_at: formData.get("bot_expires_at") || null,
-            bot_seamless: formData.get("bot_seamless") === "on",
-            dynamic_bot_enabled: formData.get("dynamic_bot_enabled") === "on",
-            dynamic_bot_expires_at: formData.get("dynamic_bot_expires_at") || null,
-            dynamic_bot_seamless: formData.get("dynamic_bot_seamless") === "on",
-            status: formData.get("status")
+            bot_enabled: isCoexistence ? false : formData.get("bot_enabled") === "on",
+            bot_expires_at: isCoexistence ? null : (formData.get("bot_expires_at") || null),
+            bot_seamless: isCoexistence ? false : formData.get("bot_seamless") === "on",
+            dynamic_bot_enabled: isCoexistence ? false : formData.get("dynamic_bot_enabled") === "on",
+            dynamic_bot_expires_at: isCoexistence ? null : (formData.get("dynamic_bot_expires_at") || null),
+            dynamic_bot_seamless: isCoexistence ? false : formData.get("dynamic_bot_seamless") === "on",
+            status: isCoexistence ? "inactive" : formData.get("status")
         };
 
         if (!payload.client_name || !payload.username || !payload.password) {
@@ -985,7 +1002,8 @@ document.addEventListener("input", function (event) {
         const confirmed = await window.VBOUI.confirm(
             "Create this client?\n\n" +
             "Client: " + payload.client_name +
-            "\nUsername: " + payload.username
+            "\nUsername: " + payload.username +
+            "\nWhatsApp: " + (isCoexistence ? "Coexistence — Business App + API" : "Meta Cloud API")
         );
 
         if (!confirmed) return;
@@ -1020,12 +1038,20 @@ document.addEventListener("input", function (event) {
 
             alert(
                 "Client created successfully.\n\n" +
-                "Client: " + data.client_name
+                "Client: " + data.client_name +
+                (isCoexistence ? "\n\nNext: connect the existing WhatsApp Business App number." : "")
             );
 
             form.reset();
+            syncNewClientConnectionMode(form);
             closeNewClientModal();
-            loadAdminClients();} catch (error) {
+            await loadAdminClients();
+            if (isCoexistence) {
+                document.dispatchEvent(new CustomEvent("vbo:open-coexistence", {
+                    detail: { tenant: data.client_name }
+                }));
+            }
+        } catch (error) {
             alert(error.message);
         } finally {
             if (submitButton) {
@@ -1033,6 +1059,36 @@ document.addEventListener("input", function (event) {
                 submitButton.textContent = "Create Client";
             }
         }
+    }
+
+    function syncNewClientConnectionMode(form) {
+        if (!form) return;
+        const isCoexistence = form.querySelector('[name="connection_mode"]:checked')?.value === "coexistence";
+        const initialBalance = form.querySelector('[name="initial_balance"]');
+        const status = form.querySelector('[name="status"]');
+        const phoneNumber = form.querySelector('[name="phone_number"]');
+        const botFields = form.querySelectorAll(
+            '[name="bot_enabled"], [name="bot_expires_at"], [name="bot_seamless"], ' +
+            '[name="dynamic_bot_enabled"], [name="dynamic_bot_expires_at"], [name="dynamic_bot_seamless"]'
+        );
+
+        if (initialBalance) {
+            if (isCoexistence) initialBalance.value = "0";
+            initialBalance.disabled = isCoexistence;
+        }
+        if (status) {
+            if (isCoexistence) status.value = "inactive";
+            status.disabled = isCoexistence;
+        }
+        if (phoneNumber) {
+            phoneNumber.required = isCoexistence;
+            phoneNumber.placeholder = isCoexistence ? "Country code + number, e.g. 919XXXXXXXXX" : "919XXXXXXXXX";
+        }
+        botFields.forEach(function (field) {
+            if (isCoexistence && field.type === "checkbox") field.checked = false;
+            if (isCoexistence && field.type !== "checkbox") field.value = "";
+            field.disabled = isCoexistence;
+        });
     }
 
     function setupClientManagement() {
@@ -1064,8 +1120,13 @@ document.addEventListener("input", function (event) {
 
         if (form) {
             form.addEventListener("submit", createAdminClient);
+            form.addEventListener("change", function (event) {
+                if (event.target.name === "connection_mode") syncNewClientConnectionMode(form);
+            });
+            syncNewClientConnectionMode(form);
         }
 
+        document.addEventListener("vbo:clients-changed", loadAdminClients);
         loadAdminClients();
     }
 
@@ -1963,6 +2024,23 @@ document.addEventListener("click", function (event) {
     }
 
     function renderMetaDiagnostics(data) {
+        if (data.coexistence) {
+            const c = data.coexistence;
+            document.getElementById("metaDiagnosticsSummary").textContent = "Coexistence: local binding evidence only; not a fresh Meta or billing verification.";
+            document.getElementById("metaDiagnosticsSummary").className = "meta-diagnostics-summary is-warning";
+            document.getElementById("metaDiagnosticsRows").innerHTML = [
+                diagnosticRow("Connection", c.connection_state || "Unknown", c.connection_state === "linked" ? "pass" : "unknown"),
+                diagnosticRow("WABA ID", c.waba_id || "Unknown", "unknown"),
+                diagnosticRow("Phone Number ID", c.phone_number_id || "Unknown", "unknown"),
+                diagnosticRow("Token stored locally", c.has_access_token ? "Yes" : "Not verified", "unknown"),
+                diagnosticRow("Prepaid approval", c.prepaid_approval_valid ? "Active" : "Missing or expired", "unknown"),
+                diagnosticRow("Wallet enforcement", c.wallet_enforced ? "Enforced" : "Not verified", c.wallet_enforced ? "pass" : "unknown"),
+                diagnosticRow("Sending gate", c.sending_enabled ? "Open, subject to per-message checks" : "Locked", "unknown"),
+                diagnosticRow("Last inbound", formatMetaDate(c.activity?.last_inbound), "unknown"),
+                diagnosticRow("Last outbound", formatMetaDate(c.activity?.last_outbound), "unknown")
+            ].join("");
+            return;
+        }
         const checks = data.checks || {};
         const token = checks.token || {};
         const permissions = checks.permissions || {};

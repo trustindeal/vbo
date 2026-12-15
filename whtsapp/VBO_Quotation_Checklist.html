@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VBO — Quotation Checklist</title>
+<style>
+:root{--ink:#182230;--muted:#667085;--line:#e4e7ec;--bg:#f4f6f9;--brand:#173f67;--accent:#f4c542;--white:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,Helvetica,sans-serif}
+.wrap{max-width:960px;margin:32px auto;padding:0 16px 40px}
+.top{background:var(--brand);color:#fff;border-radius:16px 16px 0 0;padding:26px 30px}
+.kicker{font-size:12px;letter-spacing:2px;font-weight:700;color:#cbd9e8}
+h1{margin:5px 0 4px;font-size:29px}
+.subtitle{margin:0;color:#d9e4ef}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;padding:14px 20px;background:#fff;border:1px solid var(--line);border-top:0}
+button{border:0;border-radius:8px;padding:10px 15px;font-weight:700;cursor:pointer}
+.primary{background:var(--brand);color:#fff}.secondary{background:#eef2f6;color:#25364a}.yellow{background:var(--accent);color:#1d2939}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:16px;box-shadow:0 2px 8px #1018280a}
+.card h2{font-size:18px;margin:0 0 15px;color:var(--brand);display:flex;align-items:center;gap:9px}
+.num{display:inline-grid;place-items:center;width:27px;height:27px;border-radius:8px;background:#eaf0f6;color:var(--brand);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.field{display:flex;flex-direction:column;gap:5px}
+label{font-weight:600;font-size:13px;color:#344054}
+input,select,textarea{width:100%;border:1px solid #d0d5dd;border-radius:8px;padding:10px 11px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:72px;resize:vertical}
+.checks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 18px}
+.check{display:flex;align-items:flex-start;gap:9px;font-weight:400;font-size:14px;color:#344054}
+.check input{width:17px;height:17px;margin:2px 0 0;accent-color:var(--brand);flex:0 0 auto}
+.cover{background:#fff9df;border:1px solid #f2d778;border-radius:10px;padding:15px}
+.cover p{margin:0 0 10px;font-weight:600}
+.inline{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.inline button{white-space:nowrap}
+.small{font-size:12px;color:var(--muted)}
+.progress{height:8px;background:#e9edf2;border-radius:99px;overflow:hidden;margin-top:10px}
+.progress>div{height:100%;width:0;background:#23865b;transition:width .2s}
+.progressline{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-top:6px}
+.footer{text-align:center;color:var(--muted);font-size:12px;padding:22px}
+@media(max-width:640px){.grid,.checks{grid-template-columns:1fr}.top{padding:22px}.card{padding:17px}.wrap{margin:16px auto}}
+@media print{
+ body{background:#fff;font-size:11px}.wrap{max-width:none;margin:0;padding:0}
+ .top{border-radius:0;padding:15px 20px;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ .toolbar,.no-print{display:none!important}.card{box-shadow:none;margin-top:9px;padding:13px;break-inside:avoid}
+ input,select,textarea{border:0;border-bottom:1px solid #bbb;border-radius:0;padding:4px 2px}
+ .check{font-size:11px}.footer{padding:10px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="kicker">VIRTUAL BACK OFFICE</div>
+    <h1>Quotation Checklist</h1>
+    <p class="subtitle">Qualified buyer ko accurate, realistic aur clear quotation dene ke liye.</p>
+  </header>
+
+  <div class="toolbar no-print">
+    <button class="primary" onclick="window.print()">Print / Save as PDF</button>
+    <button class="secondary" onclick="copyCover()">Copy Cover Line</button>
+    <button class="secondary" onclick="resetForm()">Reset Form</button>
+    <span class="small" style="align-self:center">Progress automatically updates as you tick items.</span>
+  </div>
+
+  <section class="card">
+    <h2><span class="num">A</span> Quotation Record</h2>
+    <div class="grid">
+      <div class="field"><label for="customer">Customer / Business</label><input id="customer" placeholder="Customer or business name"></div>
+      <div class="field"><label for="contact">Contact person & mobile</label><input id="contact" placeholder="Name and phone number"></div>
+      <div class="field"><label for="service">Required service</label><input id="service" placeholder="e.g. WhatsApp automation, GST, ISP"></div>
+      <div class="field"><label for="location">Business location</label><input id="location" placeholder="Area / City"></div>
+      <div class="field"><label for="source">Enquiry source</label><input id="source" placeholder="Website / WhatsApp / Referral"></div>
+      <div class="field"><label for="status">Quotation status</label><select id="status"><option>Draft</option><option>Shared</option><option>Negotiation</option><option>Approved</option><option>Rejected</option><option>Expired</option></select></div>
+      <div class="field"><label for="amount">Quoted amount (₹)</label><input id="amount" type="number" min="0" step="0.01" placeholder="Leave blank until verified"></div>
+      <div class="field"><label for="qdate">Quotation date</label><input id="qdate" type="date"></div>
+      <div class="field"><label for="fdate">Follow-up date</label><input id="fdate" type="date"></div>
+      <div class="field"><label for="validity">Quotation valid until</label><input id="validity" type="date"></div>
+    </div>
+  </section>
+
+  <div id="sections"></div>
+
+  <section class="card">
+    <h2><span class="num">✓</span> Reusable Cover Line</h2>
+    <div class="cover">
+      <p id="coverText">"Ye proposal stated scope cover karta hai; extra work ke liye revised quote chahiye."</p>
+      <div class="inline no-print"><button class="yellow" onclick="copyCover()">Copy cover line</button><span class="small" id="copyStatus" aria-live="polite"></span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">!</span> Important Rules</h2>
+    <div class="checks" id="rules"></div>
+  </section>
+
+  <section class="card">
+    <h2><span class="num">✓</span> Completion Review</h2>
+    <div class="checks" id="review"></div>
+    <div class="progress"><div id="bar"></div></div>
+    <div class="progressline"><span id="progressText">0 of 0 checklist items completed</span><span id="percent">0%</span></div>
+    <div class="grid" style="margin-top:18px">
+      <div class="field"><label for="notes">Notes / pending clarification</label><textarea id="notes" placeholder="Record anything still to be confirmed..."></textarea></div>
+      <div class="field"><label for="nextstep">Next action</label><textarea id="nextstep" placeholder="e.g. Confirm scope with customer, verify pricing..."></textarea></div>
+    </div>
+  </section>
+  <div class="footer">VBO • Internal working checklist • Keep unverified quotation amounts blank.</div>
+</div>
+
+<script>
+const groups = [
+ {title:"Customer Requirement",items:[
+ "Customer ki actual problem kya hai?","Customer ko exactly kya chahiye?","Expected outcome kya hai?",
+ "Current system / process kya hai?","Required users, locations, devices or integrations (if applicable)"
+ ]},
+ {title:"Scope of Work",items:[
+ "Included services clearly listed","Setup / installation / configuration work","Development or customisation required",
+ "Third-party services or integrations","Customer ki responsibilities","Work explicitly excluded"
+ ]},
+ {title:"Pricing",items:[
+ "One-time setup / service charges","Recurring platform / subscription charges","Per-user or usage-based charges",
+ "Third-party / Meta charges separately disclosed","GST and applicable taxes","Additional work charges","Final approved quotation amount"
+ ]},
+ {title:"Payment Terms",items:[
+ "Advance payment requirement","Milestone-based payment (if applicable)","Remaining payment due date",
+ "Recharge / renewal conditions (if applicable)","Refund / cancellation terms"
+ ]},
+ {title:"Delivery Assumptions",items:[
+ "Expected delivery timeline","Required documents / access / information","Customer-side dependencies",
+ "Testing and approval requirements","Support / maintenance included or excluded"
+ ]}
+];
+const rules = [
+ "Unverified pricing kabhi quote nahi karni.","Unconfirmed scope par fixed commitment nahi dena.",
+ "Custom work ka quotation assessment ke baad dena.","Unquoted leads mein quoted amount blank rakhna.",
+ "Verbal quotation dene par bhi uska record maintain karna."
+];
+const review = [
+ "Customer requirement and scope match","Pricing approved and verified","No unsupported promises",
+ "No hidden or unclear charges","Exclusions and assumptions mentioned",
+ "Quotation validity mentioned","Customer has understood the proposal"
+];
+function makeChecks(container, items, prefix){
+ const root=document.getElementById(container);
+ items.forEach((item,i)=>{
+  const id=prefix+i, label=document.createElement('label');
+  label.className='check'; label.htmlFor=id;
+  const cb=document.createElement('input'); cb.type='checkbox'; cb.id=id; cb.addEventListener('change',updateProgress);
+  const span=document.createElement('span'); span.textContent=item;
+  label.append(cb,span); root.append(label);
+ });
+}
+const holder=document.getElementById('sections');
+groups.forEach((g,i)=>{
+ const section=document.createElement('section'); section.className='card';
+ const h=document.createElement('h2'); const n=document.createElement('span'); n.className='num'; n.textContent=i+1;
+ h.append(n,document.createTextNode(g.title));
+ const list=document.createElement('div'); list.className='checks'; list.id='group'+i;
+ section.append(h,list); holder.append(section);
+ makeChecks('group'+i,g.items,'g'+i+'-');
+});
+makeChecks('rules',rules,'rule-');
+makeChecks('review',review,'review-');
+function updateProgress(){
+ const all=[...document.querySelectorAll('input[type=checkbox]')];
+ const done=all.filter(x=>x.checked).length, pct=all.length?Math.round(done/all.length*100):0;
+ document.getElementById('bar').style.width=pct+'%';
+ document.getElementById('progressText').textContent=`${done} of ${all.length} checklist items completed`;
+ document.getElementById('percent').textContent=pct+'%';
+}
+async function copyCover(){
+ const text=document.getElementById('coverText').textContent.replaceAll('"','');
+ try{await navigator.clipboard.writeText(text);document.getElementById('copyStatus').textContent='Copied!';}
+ catch(e){document.getElementById('copyStatus').textContent='Select and copy the line manually.';}
+}
+function resetForm(){
+ if(!confirm('Reset all entered details and checklist ticks?')) return;
+ document.querySelectorAll('input').forEach(x=>{if(x.type==='checkbox')x.checked=false;else x.value='';});
+ document.querySelectorAll('textarea').forEach(x=>x.value='');
+ document.getElementById('status').selectedIndex=0;
+ updateProgress();
+}
+updateProgress();
+</script>
+</body>
+</html>

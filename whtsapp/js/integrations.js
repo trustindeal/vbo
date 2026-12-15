@@ -5,6 +5,29 @@
         return;
     }
 
+    let authenticatedClientId = "";
+    let clientIdentityReady = null;
+
+    async function getAuthenticatedClientId() {
+        if (authenticatedClientId) return authenticatedClientId;
+        if (!clientIdentityReady) {
+            clientIdentityReady = fetch("https://app4.vbo.co.in/api/v1/auth/me", {
+                cache: "no-store",
+                headers: { "Authorization": "Bearer " + token }
+            }).then(async function (response) {
+                const data = await response.json().catch(function () { return {}; });
+                if (!response.ok) throw new Error("Unable to verify the signed-in client.");
+                authenticatedClientId = String(
+                    data.client_name || data.client?.client_name || ""
+                ).trim();
+                if (!authenticatedClientId) throw new Error("Signed-in client identity is unavailable.");
+                localStorage.setItem("vbonotif_client", authenticatedClientId);
+                return authenticatedClientId;
+            });
+        }
+        return clientIdentityReady;
+    }
+
     document.querySelectorAll("[data-tab]").forEach(function (button) {
         button.addEventListener("click", function () {
             document.querySelectorAll("[data-tab]").forEach(function (item) {
@@ -33,15 +56,15 @@
 
     loadButton.addEventListener("click", async function () {
         const key = apiKeyInput.value.trim();
-        const clientId = "VBO Organiser";
-        if (!key || !clientId) {
-            alert("Enter your API key and ensure your dashboard client ID is available.");
+        if (!key) {
+            alert("Enter your API key.");
             return;
         }
         loadButton.disabled = true;
         try {
+            const clientId = await getAuthenticatedClientId();
             const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/public/templates", {
-                headers: { "X-Client-ID": "VBO Organiser", "X-API-Key": key }
+                headers: { "X-Client-ID": clientId, "X-API-Key": key }
             });
             const raw = await response.text();
             let data;
@@ -51,14 +74,22 @@
             templateSelect.innerHTML = "";
             approvedTemplates.forEach(function (item) {
                 const option = document.createElement("option");
+                const headerType = String(item.header_type || "NONE").toUpperCase();
+                const mediaHeader = ["IMAGE", "VIDEO", "DOCUMENT"].includes(headerType);
                 option.value = item.template_name || item.name || "";
                 option.textContent = (item.template_name || item.name || "Template") +
-                    " (" + (item.language || "") + ")";
+                    " (" + (item.language || "") + ")" +
+                    (mediaHeader ? " — media header send unavailable" : "");
                 option.dataset.language = item.language || item.language_code || "";
+                option.dataset.headerType = headerType;
+                option.disabled = mediaHeader;
                 templateSelect.appendChild(option);
             });
             if (!approvedTemplates.length) throw new Error("No approved templates were returned.");
-            languageInput.value = templateSelect.selectedOptions[0].dataset.language || "";
+            const firstSendable = [...templateSelect.options].find(option => !option.disabled);
+            if (!firstSendable) throw new Error("Only media-header templates are available; this send flow is safely disabled.");
+            templateSelect.value = firstSendable.value;
+            languageInput.value = firstSendable.dataset.language || "";
         } catch (error) {
             templateSelect.innerHTML = '<option value="">Template loading failed</option>';
             alert(error.message);
@@ -71,15 +102,14 @@
         languageInput.value = templateSelect.selectedOptions[0]?.dataset.language || "";
     });
 
-    document.getElementById("generateRequest").addEventListener("click", function () {
+    document.getElementById("generateRequest").addEventListener("click", async function () {
         const template = templateSelect.value;
         const language = languageInput.value.trim();
         const key = apiKeyInput.value.trim();
-        const clientId = "VBO Organiser";
         const recipients = document.getElementById("apiRecipients").value
             .split(",").map(function (value) { return value.trim(); }).filter(Boolean);
 
-        if (!template || !language || !key || !clientId || recipients.length === 0) {
+        if (!template || !language || !key || recipients.length === 0) {
             alert("Load approved templates, enter the API key and at least one recipient.");
             return;
         }
@@ -87,16 +117,30 @@
             alert("Browser URL mode supports one recipient per URL. Use the API request for multiple recipients.");
             return;
         }
+        if (["IMAGE", "VIDEO", "DOCUMENT"].includes(templateSelect.selectedOptions[0]?.dataset.headerType)) {
+            alert("Media-header template sending is not enabled yet.");
+            return;
+        }
+        if (!crypto.randomUUID) {
+            alert("A secure browser context is required to create a safe request ID.");
+            return;
+        }
 
-        const url = new URL("https://app4.vbo.co.in/api/v1/whatsapp/public/send-template");
-        url.searchParams.set("template_name", template);
-        url.searchParams.set("language", language);
-        url.searchParams.set("recipients", recipients[0]);
-        url.searchParams.set("api_key", key);
-        url.searchParams.set("client_id", clientId);
+        try {
+            const clientId = await getAuthenticatedClientId();
+            const url = new URL("https://app4.vbo.co.in/api/v1/whatsapp/public/send-template");
+            url.searchParams.set("template_name", template);
+            url.searchParams.set("language", language);
+            url.searchParams.set("recipients", recipients[0]);
+            url.searchParams.set("api_key", key);
+            url.searchParams.set("client_id", clientId);
+            url.searchParams.set("request_id", crypto.randomUUID());
 
-        generatedUrl.value = url.toString();
-        copyUrlButton.disabled = false;
+            generatedUrl.value = url.toString();
+            copyUrlButton.disabled = false;
+        } catch (error) {
+            alert(error.message || "Unable to verify the signed-in client.");
+        }
     });
 
     copyUrlButton.addEventListener("click", async function () {

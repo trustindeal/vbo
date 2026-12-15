@@ -415,6 +415,27 @@ body {
     box-shadow: 0 0 0 2px rgba(32, 201, 105, 0.10);
 }
 
+#templateMediaGroup {
+    padding: 12px;
+    border: 1px solid #dbeafe;
+    border-radius: 8px;
+    background: #f8fbff;
+}
+
+#templateMediaFile {
+    width: 100%;
+    max-width: 100%;
+    margin-top: 6px;
+    font: inherit;
+}
+
+#templateMediaHint {
+    display: block;
+    margin-top: 6px;
+    color: #6b7280;
+    font-size: 11px;
+}
+
 .field-help {
     display: block;
     margin-top: 6px;

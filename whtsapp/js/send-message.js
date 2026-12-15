@@ -262,13 +262,17 @@ async function loadTemplates() {
 
         templates.forEach(function(template) {
             const option = document.createElement("option");
+            const mediaHeader = ["IMAGE", "VIDEO", "DOCUMENT"].includes(
+                String(template.header_type || "NONE").toUpperCase()
+            );
 
             option.value = template.id;
 
             option.textContent =
                 (template.template_name || "Template") +
                 " — " +
-                (template.status || "draft");
+                (template.status || "draft") +
+                (mediaHeader ? " — " + String(template.header_type).toUpperCase() + " header" : "");
 
             select.appendChild(option);
         });
@@ -291,6 +295,9 @@ function applySelectedTemplate() {
     const templateId = select.value;
 
     if (!templateId) {
+        document.getElementById("templateMediaGroup")?.classList.add("hidden");
+        const mediaInput = document.getElementById("templateMediaFile");
+        if (mediaInput) mediaInput.value = "";
         return;
     }
 
@@ -306,6 +313,20 @@ function applySelectedTemplate() {
         "";
 
     input.value = body;
+
+    const headerType = String(template.header_type || "NONE").toUpperCase();
+    const mediaGroup = document.getElementById("templateMediaGroup");
+    const mediaInput = document.getElementById("templateMediaFile");
+    const mediaLabel = document.getElementById("templateMediaLabel");
+    const mediaHeader = ["IMAGE", "VIDEO", "DOCUMENT"].includes(headerType);
+    mediaGroup?.classList.toggle("hidden", !mediaHeader);
+    if (mediaInput) {
+        mediaInput.value = "";
+        mediaInput.accept = headerType === "IMAGE" ? "image/*" :
+            headerType === "VIDEO" ? "video/*" :
+            headerType === "DOCUMENT" ? ".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.csv" : "";
+    }
+    if (mediaLabel && mediaHeader) mediaLabel.textContent = headerType + " template header file";
 
     input.focus();
 }
@@ -1473,42 +1494,132 @@ async function getTemplateParameters(template) {
 }
 
 
+function assertTemplateSendSupported(template, allowMedia) {
+    const headerType = String(template?.header_type || "NONE").toUpperCase();
+    if (["IMAGE", "VIDEO", "DOCUMENT"].includes(headerType)) {
+        if (!allowMedia) throw new Error(`${headerType} header templates must be sent now; media scheduling is not supported.`);
+        const file = document.getElementById("templateMediaFile")?.files?.[0];
+        if (!file) throw new Error(`Please select the ${headerType.toLowerCase()} header file.`);
+        if (file.size <= 0 || file.size > 16 * 1024 * 1024) throw new Error("Template header media must be between 1 byte and 16 MiB.");
+        if (headerType === "IMAGE" && !String(file.type).startsWith("image/")) throw new Error("Please select an image file.");
+        if (headerType === "VIDEO" && !String(file.type).startsWith("video/")) throw new Error("Please select a video file.");
+        return file;
+    }
+    return null;
+}
+
 async function sendTemplateToNumber(
     number,
     template,
-    parameters
+    parameters,
+    mediaFile,
+    mediaDigest
 ) {
-
-    const response = await fetch(
-        API_BASE + "/whatsapp/inbox/send-template",
-        {
-            method: "POST",
-
-            headers: {
-                "Authorization": "Bearer " + token,
-                "Content-Type": "application/json"
-            },
-
-            body: JSON.stringify({
-                wa_id: number,
-                template_id: Number(template.id),
-                parameters: parameters
-            })
-        }
-    );
-
-    const data = await response.json();
-
-    if (!response.ok) {
-
-        throw new Error(
-            data.detail?.message ||
-            data.detail ||
-            "Template message could not be sent."
-        );
+    if (!crypto.subtle || !crypto.randomUUID) {
+        throw new Error("A secure browser context is required for safe message sending.");
     }
 
-    return data;
+    const client = localStorage.getItem("vbonotif_client");
+    if (!client) throw new Error("Client identity unavailable; sign in again.");
+
+    const bytes = await crypto.subtle.digest(
+        "SHA-256",
+        new TextEncoder().encode(JSON.stringify([
+            client,
+            number,
+            String(template.id),
+            String(template.meta_template_id || ""),
+            parameters,
+            mediaDigest || ""
+        ]))
+    );
+    const digest = Array.from(new Uint8Array(bytes), function (value) {
+        return value.toString(16).padStart(2, "0");
+    }).join("");
+    const key = "vbo-template-pending:" + digest;
+
+    async function performSend() {
+        let requestId = localStorage.getItem(key);
+        if (!requestId) {
+            requestId = crypto.randomUUID();
+            localStorage.setItem(key, requestId);
+        }
+
+        let response;
+        let data;
+        try {
+            if (mediaFile) {
+                const form = new FormData();
+                form.append("wa_id", number);
+                form.append("template_id", String(Number(template.id)));
+                form.append("parameters", JSON.stringify(parameters));
+                form.append("request_id", requestId);
+                form.append("file", mediaFile, mediaFile.name);
+                response = await fetch(API_BASE + "/whatsapp/inbox/send-template-media", {
+                    method: "POST",
+                    headers: { "Authorization": "Bearer " + token },
+                    body: form
+                });
+            } else {
+                response = await fetch(API_BASE + "/whatsapp/inbox/send-template", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token,
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        wa_id: number,
+                        template_id: Number(template.id),
+                        parameters: parameters,
+                        request_id: requestId
+                    })
+                });
+            }
+            data = await response.json();
+        } catch (_) {
+            throw new Error("Send outcome is not confirmed. Check delivery and wallet before retrying; this request has been retained safely.");
+        }
+
+        const receipt = data.meta_response || {};
+        if (!response.ok) {
+            const detailObject = data && typeof data.detail === "object" ? data.detail : {};
+            const errorReceipt = data?.meta_response || detailObject.meta_response || detailObject;
+            const definitive = (
+                errorReceipt?.outcome === "rejected" &&
+                errorReceipt?.reconciliation_required !== true &&
+                ["blocked", "released"].includes(errorReceipt?.billing_status)
+            ) || (
+                response.status >= 400 && response.status < 500 &&
+                ![408, 409, 425, 429].includes(response.status)
+            );
+            if (definitive) localStorage.removeItem(key);
+            const detail = typeof data.detail === "string"
+                ? data.detail
+                : data.detail?.message;
+            throw new Error(definitive
+                ? (detail || "Template message could not be sent.")
+                : "Send outcome is not confirmed. Check delivery and wallet before retrying; this request has been retained safely.");
+        }
+        if (
+            data.success === true &&
+            (receipt.billing_status === "captured" ||
+                receipt.outcome === "accepted" ||
+                Array.isArray(receipt.messages))
+        ) {
+            localStorage.removeItem(key);
+            return data;
+        }
+
+        throw new Error("Send outcome is not confirmed. Check delivery and wallet before retrying; this request has been retained safely.");
+    }
+
+    if (navigator.locks) {
+        return navigator.locks.request(key, { ifAvailable: true }, async function (lock) {
+            if (!lock) throw new Error("The same message is already being sent.");
+            return performSend();
+        });
+    }
+    return performSend();
 }
 
 
@@ -1518,6 +1629,33 @@ async function getGroupRecipients(groupId) {
     return (data.members || [])
         .map(member => String(member.phone_number || "").trim())
         .filter(isValidStoredGroupNumber);
+}
+
+
+async function stablePendingKey(prefix, value) {
+    if (!crypto.subtle || !crypto.randomUUID) {
+        throw new Error("A secure browser context is required for safe message sending.");
+    }
+    const digest = await crypto.subtle.digest(
+        "SHA-256", new TextEncoder().encode(JSON.stringify(value))
+    );
+    return prefix + Array.from(new Uint8Array(digest), byte =>
+        byte.toString(16).padStart(2, "0")
+    ).join("");
+}
+
+
+function isDefinitiveSendFailure(response, data) {
+    const detail = data && typeof data.detail === "object" ? data.detail : {};
+    const receipt = data?.meta_response || detail.meta_response || detail;
+    return (
+        receipt?.outcome === "rejected" &&
+        receipt?.reconciliation_required !== true &&
+        ["blocked", "released"].includes(receipt?.billing_status)
+    ) || (
+        response.status >= 400 && response.status < 500 &&
+        ![408, 409, 425, 429].includes(response.status)
+    );
 }
 
 
@@ -1634,6 +1772,7 @@ async function sendMessage() {
             let parameters = [];
 
             if (selectedTemplate) {
+                assertTemplateSendSupported(selectedTemplate, false);
                 const status =
                     String(selectedTemplate.status || "").toLowerCase();
 
@@ -1707,6 +1846,8 @@ async function sendMessage() {
             : "Sending...";
 
 
+    let normalPendingKey = null;
+
     try {
 
         /*
@@ -1716,6 +1857,15 @@ async function sendMessage() {
          */
 
         if (selectedTemplate) {
+            const mediaFile = assertTemplateSendSupported(selectedTemplate, true);
+            let mediaDigest = "";
+            if (mediaFile) {
+                if (!crypto.subtle) throw new Error("A secure browser context is required for safe media sending.");
+                const mediaHash = await crypto.subtle.digest("SHA-256", await mediaFile.arrayBuffer());
+                mediaDigest = Array.from(new Uint8Array(mediaHash), value =>
+                    value.toString(16).padStart(2, "0")
+                ).join("");
+            }
 
             const status =
                 String(
@@ -1830,7 +1980,9 @@ async function sendMessage() {
                     await sendTemplateToNumber(
                         number,
                         selectedTemplate,
-                        parameters
+                        parameters,
+                        mediaFile,
+                        mediaDigest
                     );
 
                     sentCount++;
@@ -1890,6 +2042,9 @@ async function sendMessage() {
 
 
             updateCharge();
+
+            const templateMediaInput = document.getElementById("templateMediaFile");
+            if (templateMediaInput && failedCount === 0) templateMediaInput.value = "";
 
             return;
         }
@@ -1996,6 +2151,12 @@ async function sendMessage() {
 
                     return;
                 }
+                recipients = await getGroupRecipients(groupId);
+                if (recipients.length === 0) {
+                    showStatus("No valid recipients found in this group.", "error");
+                    return;
+                }
+                groupId = null;
             }
 
 
@@ -2018,6 +2179,18 @@ async function sendMessage() {
                         : null
             };
         }
+
+        const client = localStorage.getItem("vbonotif_client");
+        if (!client) throw new Error("Client identity unavailable; sign in again.");
+        normalPendingKey = await stablePendingKey("vbo-text-pending:", [
+            client, currentMode, endpoint, payload
+        ]);
+        let normalRequestId = localStorage.getItem(normalPendingKey);
+        if (!normalRequestId) {
+            normalRequestId = crypto.randomUUID();
+            localStorage.setItem(normalPendingKey, normalRequestId);
+        }
+        payload.request_id = normalRequestId;
 
 
         const response =
@@ -2045,32 +2218,52 @@ async function sendMessage() {
 
 
         if (!response.ok) {
-
+            const definitive = isDefinitiveSendFailure(response, data);
+            if (definitive) localStorage.removeItem(normalPendingKey);
             throw new Error(
-                data.detail?.message ||
-                data.detail ||
-                "Message could not be sent."
+                definitive
+                    ? (data.detail?.message || data.detail || "Message could not be sent.")
+                    : "Send outcome is not confirmed. The request ID was retained; do not create a new send."
             );
         }
 
 
         if (currentMode === "single") {
-
+            const receipt = data.meta_response || {};
+            if (response.status === 202 || receipt.reconciliation_required === true || receipt.outcome === "reconciliation_required") {
+                throw new Error("Send is pending confirmation. The request ID was retained; retry will reconcile safely.");
+            }
+            if (!(data.success === true && (receipt.outcome === "accepted" || receipt.billing_status === "captured" || Array.isArray(receipt.messages)))) {
+                throw new Error("Send outcome is not confirmed. The request ID was retained; do not create a new send.");
+            }
+            localStorage.removeItem(normalPendingKey);
             showStatus(
                 "WhatsApp message sent successfully.",
                 "success"
             );
 
         } else {
-
+            if (Number(data.reconciliation_count || 0) > 0) {
+                showStatus(
+                    "Bulk send accepted " + Number(data.sent_count || 0) +
+                    "; " + Number(data.reconciliation_count || 0) +
+                    " need confirmation. Request ID retained for safe retry.",
+                    "error"
+                );
+                return;
+            }
+            localStorage.removeItem(normalPendingKey);
             showStatus(
                 "Bulk send completed: " +
                 Number(data.sent_count || 0) +
                 " sent, " +
                 Number(data.failed_count || 0) +
-                " failed.",
+                " failed, " +
+                Number(data.reconciliation_count || 0) +
+                " need review.",
 
-                Number(data.failed_count || 0) > 0
+                Number(data.failed_count || 0) > 0 ||
+                    Number(data.reconciliation_count || 0) > 0
                     ? "error"
                     : "success"
             );
@@ -2089,6 +2282,10 @@ async function sendMessage() {
 
 
     } catch (error) {
+
+        if (normalPendingKey && error instanceof TypeError) {
+            error = new Error("Network response was not confirmed. The request ID was retained for a safe retry.");
+        }
 
         console.error(
             "SEND MESSAGE ERROR:",

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VBO Connect - Send Message</title>
-    <link rel="stylesheet" href="css/send-message.css?v=20261121-groups9">
+    <link rel="stylesheet" href="css/send-message.css?v=20261215-rev4">
     <link rel="stylesheet" href="css/ui-improvements.css">
 </head>
 <body>
@@ -113,6 +113,12 @@
                     <select id="templateSelect">
                         <option value="">No template — type message manually</option>
                     </select>
+                </div>
+
+                <div id="templateMediaGroup" class="form-group hidden">
+                    <label for="templateMediaFile" id="templateMediaLabel">Template header media</label>
+                    <input id="templateMediaFile" type="file">
+                    <small id="templateMediaHint">Required for this approved template. Maximum 16 MiB.</small>
                 </div>
 
                 <div class="form-group">
@@ -315,7 +321,7 @@
 
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/send-message.js?v=20261207-category1"></script>
+<script src="js/send-message.js?v=20261215-rev4"></script>
 
 <script src="js/access-guard.js"></script>
 </body>

@@ -1289,7 +1289,19 @@ function closeContactMenu() {
     contactMenuEl = null;
 }
 
-async function coexSendMessage() {
+function isDefinitiveSendHttpFailure(response, data) {
+    const detail = data && typeof data.detail === "object" ? data.detail : {};
+    const receipt = data?.meta_response || detail.meta_response || detail;
+    if (
+        receipt?.outcome === "rejected" &&
+        receipt?.reconciliation_required !== true &&
+        ["blocked", "released"].includes(receipt?.billing_status)
+    ) return true;
+    return response.status >= 400 && response.status < 500 &&
+        ![408, 409, 425, 429].includes(response.status);
+}
+
+async function sendInboxText(tenant) {
     const input = document.getElementById("messageInput");
     const button = document.getElementById("sendButton");
     const peer = selectedWaId;
@@ -1299,19 +1311,34 @@ async function coexSendMessage() {
     button.disabled = true;
     try {
         // Store only a digest and request ID, not the message content.
-        const bytes = new TextEncoder().encode(JSON.stringify(["organiser",peer,message,reply]));
+        const bytes = new TextEncoder().encode(JSON.stringify([tenant,peer,message,reply]));
         const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)), x => x.toString(16).padStart(2,"0")).join("");
-        const key = "vbo_coex_pending:" + digest;
-        let id = sessionStorage.getItem(key);
-        if (!id) { id = crypto.randomUUID(); sessionStorage.setItem(key,id); }
+        const key = "vbo_inbox_pending:" + digest;
+        let id = localStorage.getItem(key);
+        if (!id) { id = crypto.randomUUID(); localStorage.setItem(key,id); }
         const response = await fetch("https://app4.vbo.co.in/api/v1/whatsapp/inbox/send", {
             method:"POST", headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
             body:JSON.stringify({wa_id:peer,message:message,reply_to_meta_id:reply,request_id:id})
         });
         const data = await response.json();
         const receipt = data.meta_response || {};
-        if (response.ok && data.success === true && receipt.outcome === "accepted" && receipt.billing_status === "captured") {
-            sessionStorage.removeItem(key);
+        if (!response.ok) {
+            const definitive = isDefinitiveSendHttpFailure(response, data);
+            if (definitive) localStorage.removeItem(key);
+            const detail = typeof data.detail === "string"
+                ? data.detail
+                : data.detail?.message || "Message could not be sent.";
+            alert(definitive
+                ? detail
+                : "Sending outcome is not confirmed. Request ID retained; check the conversation and wallet before retrying.");
+            return;
+        }
+        if (
+            data.success === true &&
+            ((receipt.outcome === "accepted" && receipt.billing_status === "captured") ||
+                Array.isArray(receipt.messages))
+        ) {
+            localStorage.removeItem(key);
             if (selectedWaId === peer && input.value.trim() === message && (((__replyState && __replyState.targetMeta) || null) === reply)) {
                 input.value = "";
                 if (typeof __closeReplyBar === "function") __closeReplyBar();
@@ -1320,14 +1347,14 @@ async function coexSendMessage() {
             return;
         }
         if (receipt.outcome === "rejected" && ["blocked","released"].includes(receipt.billing_status)) {
-            sessionStorage.removeItem(key);
+            localStorage.removeItem(key);
             alert("Message not sent. Check your wallet or account before retrying.");
             return;
         }
         alert("Sending not confirmed. Request ID retained. Do not change the message or resend from another tab until checked.");
     } catch (error) {
         console.error(error);
-        alert("Sending not confirmed. Check the conversation before retrying.");
+        alert("Sending not confirmed. Request ID retained; check the conversation before retrying.");
     } finally {
         button.disabled = false;
         input.focus();
@@ -1335,58 +1362,24 @@ async function coexSendMessage() {
 }
 
 async function sendMessage() {
-    if (localStorage.getItem("vbonotif_client") === "organiser") return coexSendMessage();
-    const input = document.getElementById("messageInput");
-    const button = document.getElementById("sendButton");
-
-    const message = input.value.trim();
-
+    if (window.__vboInboxModeBusy) return;
     if (!selectedWaId) {
         alert("Please select a conversation first.");
         return;
     }
+    const input = document.getElementById("messageInput");
+    if (!input.value.trim()) return;
 
-    if (!message) {
-        return;
-    }
-
-    button.disabled = true;
-
+    window.__vboInboxModeBusy = true;
     try {
-        const response = await fetch(
-            "https://app4.vbo.co.in/api/v1/whatsapp/inbox/send",
-            {
-                method: "POST",
-                headers: {
-                    "Authorization": "Bearer " + token,
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify(Object.assign({
-                    wa_id: selectedWaId,
-                    message: message
-                }, (__replyState && __replyState.targetMeta) ? { reply_to_meta_id: __replyState.targetMeta } : {}))
-            }
-        );
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.detail || "Message could not be sent");
+        const client = String(localStorage.getItem("vbonotif_client") || "").trim();
+        if (!client) {
+            alert("Client identity unavailable; sign in again.");
+            return;
         }
-
-        input.value = "";
-        if (typeof __closeReplyBar === "function") __closeReplyBar();
-
-        await openChat(selectedWaId);
-
-        console.log("MESSAGE SENT:", data);
-
-    } catch (error) {
-        console.error(error);
-        alert(error.message || "Unable to send message.");
+        await sendInboxText(client);
     } finally {
-        button.disabled = false;
-        input.focus();
+        window.__vboInboxModeBusy = false;
     }
 }
 
@@ -1667,12 +1660,40 @@ async function doSendInboxAttachment(files, caption) {
     }
 }
 
+async function getAttachmentPendingRequest(file, caption, recipient) {
+    if (!crypto.subtle || !crypto.randomUUID) {
+        throw new Error("A secure browser context is required for safe attachment sending.");
+    }
+    if (!file.size) throw new Error("Empty attachments cannot be sent.");
+    if (file.size > 16 * 1024 * 1024) throw new Error("Attachment exceeds 16 MiB.");
+    const client = String(localStorage.getItem("vbonotif_client") || "").trim();
+    if (!client) throw new Error("Client identity unavailable; sign in again.");
+    const contentHash = Array.from(new Uint8Array(
+        await crypto.subtle.digest("SHA-256", await file.arrayBuffer())
+    ), value => value.toString(16).padStart(2, "0")).join("");
+    const identityHash = Array.from(new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([
+            client, recipient, caption || "", file.name, file.type, file.size, contentHash
+        ])))
+    ), value => value.toString(16).padStart(2, "0")).join("");
+    const key = "vbo_inbox_media_pending:" + identityHash;
+    let requestId = localStorage.getItem(key);
+    if (!requestId) {
+        requestId = crypto.randomUUID();
+        localStorage.setItem(key, requestId);
+    }
+    return { key, requestId };
+}
+
 async function uploadSingleAttachment(file, caption) {
     const tokenValue = token;
+    const recipient = selectedWaId;
+    if (!recipient) throw new Error("Select a conversation before sending an attachment.");
     const form = new FormData();
-    form.append("wa_id", selectedWaId);
+    form.append("wa_id", recipient);
     form.append("file", file);
     form.append("caption", caption || "");
+    let pendingKey = "";
 
     const messagesEl = document.getElementById("messages");
     const tempId = "uploading-" + Date.now() + "-" + Math.random().toString(36).slice(2);
@@ -1689,6 +1710,9 @@ async function uploadSingleAttachment(file, caption) {
         if (el) el.remove();
     };
     try {
+        const pending = await getAttachmentPendingRequest(file, caption, recipient);
+        pendingKey = pending.key;
+        form.append("request_id", pending.requestId);
         const response = await fetch(
             "https://app4.vbo.co.in/api/v1/whatsapp/inbox/send-attachment",
             {
@@ -1699,8 +1723,16 @@ async function uploadSingleAttachment(file, caption) {
         );
         const result = await response.json().catch(() => ({}));
         if (!response.ok || !result.success) {
-            throw new Error(result.detail || "Attachment send failed.");
+            const definitive = !response.ok && isDefinitiveSendHttpFailure(response, result);
+            if (definitive && pendingKey) localStorage.removeItem(pendingKey);
+            const detail = typeof result.detail === "string"
+                ? result.detail
+                : result.detail?.message;
+            throw new Error(definitive
+                ? (detail || "Attachment send failed.")
+                : "Attachment outcome is not confirmed. Request ID retained; check the conversation and wallet before retrying.");
         }
+        if (pendingKey) localStorage.removeItem(pendingKey);
         removeTemp();
     } catch (error) {
         removeTemp();

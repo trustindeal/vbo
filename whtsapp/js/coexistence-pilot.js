@@ -40,7 +40,7 @@
   });
   prepare.addEventListener('click',async()=>{
     if(busy||inFlight)return;busy=true;prepare.disabled=true;reset();
-    try{const status=await api('status');if(!status.ready||status.sending_enabled!==false){say('Pilot is not activated or already bound. Sending remains disabled.');return;}
+    try{const status=await api('status');if(status.bound){say('Coexistence binding: '+status.connection_state+'. Sending gate: '+(status.sending_enabled?'open (per-message checks apply)':'locked')+'. Do not reconnect.');return;}if(!status.ready||status.sending_enabled!==false){say('Pilot unavailable. Review with administrator.');return;}
       if(!sdkReady)await loadSDK();const r=await api('start',{tenant});if(r.app_id!==appId||r.config_id!==configId||r.sending_enabled!==false||typeof r.state!=='string')throw Error('Invalid configuration');
       state=r.state;launch.disabled=false;say('Ready. Launch only if instructed by administrator.');
     }catch(e){say('Pilot unavailable. No signup launched.');}finally{busy=false;prepare.disabled=false;}

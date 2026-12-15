@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VBO Connect Admin</title>
-    <link rel="stylesheet" href="css/admin.css?v=20261122-meta-diagnostics">
+    <link rel="stylesheet" href="css/admin.css?v=20261215-onboarding2">
     <link rel="stylesheet" href="css/ui-improvements.css">
 </head>
 <body class="admin-shell">
@@ -267,9 +267,22 @@
             <h2>Clients</h2>
             <p>Manage VBO Connect client accounts.</p>
         </div>
-        <button type="button" class="refresh-button" id="newClientButton">
-            + New Client
-        </button>
+        <div class="client-header-actions">
+            <button type="button" class="refresh-button" id="clientOnboardingGuideButton" data-open-onboarding-guide>
+                Onboarding Guide
+            </button>
+            <button type="button" class="refresh-button" id="newClientButton">
+                + New Client
+            </button>
+        </div>
+    </div>
+
+    <div class="client-onboarding-banner">
+        <div>
+            <strong>Where is the Coexistence option?</strong>
+            <p>Click <b>+ New Client</b>. Under <b>WhatsApp connection</b>, choose <b>Coexistence — Business App + API</b> when the client's existing WhatsApp Business phone app must keep working.</p>
+        </div>
+        <span class="client-onboarding-path">New Client <b>→</b> WhatsApp connection <b>→</b> Choose method</span>
     </div>
 
     <div class="table-wrap">
@@ -277,27 +290,60 @@
             <thead>
                 <tr>
                     <th>Client</th>
-                            <th>Login ID</th>
-                            <th>Password</th>
                     <th>Status</th>
+                    <th>WhatsApp</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody id="clientsTableBody">
                 <tr>
-                    <td colspan="3" class="empty-state">Loading clients...</td>
+                    <td colspan="4" class="empty-state">Loading clients...</td>
                 </tr>
             </tbody>
         </table>
     </div>
 </section>
 
-<section class="panel" id="coexPilot" style="margin-bottom:24px;">
-  <div class="panel-header"><div><h2>WhatsApp Coexistence Pilot</h2><p>Dedicated test client. Receive only; API sending disabled.</p></div></div>
-  <div style="padding:16px;"><p>Existing WhatsApp Business App: +91 70079 02103</p>
-  <button type="button" class="refresh-button" id="coexPilotPrepare">Check readiness</button>
-  <button type="button" class="refresh-button" id="coexPilotLaunch" disabled>Connect WhatsApp Business App</button>
-  <p id="coexPilotStatus" role="status" aria-live="polite">Not activated. Check readiness first.</p></div>
-</section>
+<div class="connection-modal" id="coexPilot" hidden>
+    <div class="connection-dialog" role="dialog" aria-modal="true" aria-labelledby="connectionDialogTitle">
+        <div class="connection-dialog-header">
+            <div>
+                <span class="connection-eyebrow">WhatsApp connection</span>
+                <h2 id="connectionDialogTitle">Coexistence: Business App + API</h2>
+                <p>Keep the client's WhatsApp Business App working while connecting the same number to VBO Connect.</p>
+            </div>
+            <button type="button" class="connection-close" id="coexSaasClose" aria-label="Close">&times;</button>
+        </div>
+        <div id="coexSaasHost" class="connection-body">
+            <label class="connection-client-field">Client
+                <select id="coexSaasTenant"></select>
+            </label>
+            <div id="coexSaasStatus" class="connection-status" role="status" aria-live="polite">Choose a client to review the connection.</div>
+            <ol class="connection-steps" aria-label="Connection steps">
+                <li>Check client readiness</li>
+                <li>Connect with Meta</li>
+                <li>Verify webhook and sync</li>
+                <li>Activate wallet and sending</li>
+            </ol>
+            <div class="connection-actions">
+                <button type="button" class="refresh-button" id="coexSaasRefresh">Refresh</button>
+                <button type="button" class="refresh-button" id="coexSaasReady" disabled>Check readiness</button>
+                <button type="button" class="refresh-button connection-primary" id="coexSaasLaunch" disabled>Connect with Meta</button>
+                <button type="button" class="refresh-button" id="coexSaasSubscribe" disabled>Verify webhook</button>
+                <button type="button" class="refresh-button" id="coexSaasActivate" disabled>Activate client</button>
+            </div>
+            <label class="connection-attestation">
+                <input type="checkbox" id="coexSaasPrepaid">
+                <span><strong>Meta prepaid settings verified</strong><small>No credit line, automatic recharge or saved automatic payment method.</small></span>
+            </label>
+            <div class="connection-actions connection-sending-actions">
+                <button type="button" class="refresh-button connection-primary" id="coexSaasEnable" disabled>Enable / renew sending (24h)</button>
+                <button type="button" class="refresh-button" id="coexSaasDisable" disabled>Disable sending</button>
+            </div>
+            <p class="connection-footnote">One WhatsApp number per client. Sending remains subject to wallet, consent, service-window and approval checks.</p>
+        </div>
+    </div>
+</div>
 <section class="admin-section" id="externalWebhookAdmin">
     <div class="section-header">
         <div>
@@ -525,8 +571,8 @@
         </form>
     </div>
 </div>
-<div id="newClientModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px;">
-    <div style="background:#fff;width:min(720px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.2);">
+<div id="newClientModal" class="client-form-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+    <div class="client-form-dialog" style="background:#fff;width:min(720px,100%);max-height:90vh;overflow:auto;border-radius:12px;padding:24px;box-shadow:0 20px 50px rgba(0,0,0,.2);">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
             <div>
                 <h2 style="margin:0;">New Client</h2>
@@ -536,7 +582,19 @@
         </div>
 
         <form id="newClientForm">
-            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+            <fieldset class="connection-method-picker">
+                <legend>WhatsApp connection</legend>
+                <label class="connection-method-card">
+                    <input type="radio" name="connection_mode" value="native" checked>
+                    <span><strong>Meta Cloud API</strong><small>Use a dedicated API number and the existing Meta connection flow.</small></span>
+                </label>
+                <label class="connection-method-card">
+                    <input type="radio" name="connection_mode" value="coexistence">
+                    <span><strong>Coexistence — Business App + API</strong><small>Keep the client's existing WhatsApp Business phone app working and connect the same number through Meta.</small></span>
+                </label>
+            </fieldset>
+            <p class="connection-method-note">For Coexistence, the client starts inactive with zero wallet balance and bots off. Finish the secure Meta connection first, then enable sending. <button type="button" class="connection-guide-link" data-open-onboarding-guide>View onboarding guide</button></p>
+            <div class="new-client-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
                 <label>
                     Client Name *
                     <input name="client_name" required style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
@@ -611,7 +669,7 @@
                     <input type="checkbox" name="bot_enabled">
                     <strong>Enable Static Bot</strong>
                 </label>
-                <div style="margin-top:8px; display:flex; gap:16px; align-items:center;">
+                <div class="client-feature-row" style="margin-top:8px; display:flex; gap:16px; align-items:center;">
                     <label style="flex:1;">Expiry Date & Time
                         <input type="datetime-local" name="bot_expires_at" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
                     </label>
@@ -627,7 +685,7 @@
                     <input type="checkbox" name="dynamic_bot_enabled">
                     <strong>Enable Dynamic Bot (API Access)</strong>
                 </label>
-                <div style="margin-top:8px; display:flex; gap:16px; align-items:center;">
+                <div class="client-feature-row" style="margin-top:8px; display:flex; gap:16px; align-items:center;">
                     <label style="flex:1;">Expiry Date & Time
                         <input type="datetime-local" name="dynamic_bot_expires_at" style="width:100%;box-sizing:border-box;padding:10px;margin-top:5px;">
                     </label>
@@ -856,7 +914,7 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/admin.js?v=20261215-recharge-tenant-fix"></script>
+<script src="js/admin.js?v=20261215-onboarding2"></script>
 <script src="js/admin-analytics.js"></script>
 <script>
 document.getElementById("adminLogoutButton")?.addEventListener("click", function() {
@@ -899,9 +957,7 @@ document.addEventListener("keydown", function(event) {
     }
 });
 </script>
-<script src="js/coexistence-pilot.js?v=20261214-coex06r1"></script>
-<script src="js/coexistence-guide.js?v=20261215-guide-v1"></script>
+<script src="js/coexistence-guide.js?v=20261215-onboarding2"></script>
+<script src="js/coexistence-saas.js?v=20261215-safety3"></script>
 </body>
 </html>
-
-
