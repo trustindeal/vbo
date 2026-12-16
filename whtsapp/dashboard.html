@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VBO Connect - Dashboard</title>
-    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/dashboard.css?v=20261216-compact1">
     <link rel="stylesheet" href="css/ui-improvements.css">
 </head>
 <body>
@@ -60,14 +60,15 @@
         </header>
 
         <section class="dashboard-content">
+            <div id="dashboardLoadError" class="dashboard-load-error" hidden role="status"><span id="dashboardLoadMessage">Account information unavailable.</span><button type="button" id="dashboardRetry">Retry</button></div>
 
             <div class="stats-grid">
 
                 <div class="stat-card wallet-card">
                     <div class="stat-icon">₹</div>
                     <div>
-                        <div class="stat-label">Wallet Balance</div>
-                        <div class="stat-value" id="walletBalance">₹0.00</div>
+                        <div class="stat-label">VBO Wallet Balance</div>
+                        <div class="stat-value" id="walletBalance">—</div>
                     </div>
                 </div>
 
@@ -75,7 +76,7 @@
                     <div class="stat-icon">◷</div>
                     <div>
                         <div class="stat-label">Valid Till</div>
-                        <div class="stat-value small-value" id="validTill">Not set</div>
+                        <div class="stat-value small-value" id="validTill">—</div>
                     </div>
                 </div>
 
@@ -83,7 +84,7 @@
                     <div class="stat-icon">➤</div>
                     <div>
                         <div class="stat-label">Messages Today</div>
-                        <div class="stat-value" id="messagesToday">0</div>
+                        <div class="stat-value" id="messagesToday">—</div>
                     </div>
                 </div>
 
@@ -91,10 +92,40 @@
                     <div class="stat-icon">✓</div>
                     <div>
                         <div class="stat-label">Bot Status</div>
-                        <div class="stat-value small-value" id="botStatus">Disabled</div>
+                        <div class="stat-value small-value" id="botStatus">—</div>
                     </div>
                 </div>
 
+            </div>
+
+            <div class="section-grid dashboard-compact-grid" id="dashboardCompactGrid">
+                <section class="panel compact-meta" id="dashboardMetaPanel" hidden>
+                    <div class="panel-header"><div><h2>Meta Wallet</h2><p>Estimated available funds · separate from VBO</p></div><a id="dashboardMetaLink" target="_blank" rel="noopener noreferrer" class="compact-meta-link">Actual balance ↗</a></div>
+                    <div id="dashboardMetaBalance" class="compact-meta-amount">—</div>
+                    <p id="dashboardMetaStatus" class="compact-meta-status" role="status">Checking estimate…</p>
+                    <a href="wallet.html" class="compact-wallet-link">Manage Meta balance &amp; recharge</a>
+                </section>
+                <section class="panel push-usage-panel compact-push" id="pushUsagePanel">
+                <div class="panel-header push-usage-header">
+                    <div>
+                        <h2>Push Notification Usage</h2>
+                        <p>Monthly free quota and charges</p>
+                    </div>
+                    <span class="status-badge push-billing-badge" id="pushBillingStatus">Loading</span>
+                </div>
+
+                <div class="push-quota-line" id="pushQuotaLine">Loading push quota...</div>
+                <div class="push-usage-grid">
+                    <div><span>Used</span><strong id="pushUsed">&mdash;</strong></div>
+                    <div><span>Remaining</span><strong id="pushRemaining">&mdash;</strong></div>
+                    <div><span>Accepted devices</span><strong id="pushAcceptedDevices">&mdash;</strong></div>
+                    <div><span>Failed</span><strong id="pushFailedDevices">&mdash;</strong></div>
+                    <div><span>Charges this month</span><strong id="pushCharges">—</strong></div>
+                </div>
+                <p class="push-quota-note" id="pushQuotaNote">
+                    Monthly quota refills up to its cap.
+                </p>
+            </section>
             </div>
 
             <div class="section-grid">
@@ -105,7 +136,7 @@
                             <h2>WhatsApp Account</h2>
                             <p>Your connected WhatsApp business number</p>
                         </div>
-                        <span class="status-badge" id="whatsappStatus">Connected</span>
+                        <span class="status-badge" id="whatsappStatus">Checking</span>
                     </div>
 
                     <div class="whatsapp-account">
@@ -127,43 +158,21 @@
 
                     <div class="rate-row">
                         <span>Text message (24 hr window)</span>
-                        <strong id="textRate24h">₹0.00</strong>
+                        <strong id="textRate24h">—</strong>
                     </div>
 
                     <div class="rate-row">
                         <span>Marketing template</span>
-                        <strong id="templateMarketingRate">₹0.00</strong>
+                        <strong id="templateMarketingRate">—</strong>
                     </div>
 
                     <div class="rate-row">
                         <span>Other template (Utility/Auth/Service)</span>
-                        <strong id="templateOtherRate">₹0.00</strong>
+                        <strong id="templateOtherRate">—</strong>
                     </div>
                 </section>
 
             </div>
-
-            <section class="panel push-usage-panel" id="pushUsagePanel">
-                <div class="panel-header push-usage-header">
-                    <div>
-                        <h2>Push Notification Usage</h2>
-                        <p>Monthly quota, delivery health and wallet charges</p>
-                    </div>
-                    <span class="status-badge push-billing-badge" id="pushBillingStatus">Loading</span>
-                </div>
-
-                <div class="push-quota-line" id="pushQuotaLine">Loading push quota...</div>
-                <div class="push-usage-grid">
-                    <div><span>Used</span><strong id="pushUsed">&mdash;</strong></div>
-                    <div><span>Remaining</span><strong id="pushRemaining">&mdash;</strong></div>
-                    <div><span>Accepted devices</span><strong id="pushAcceptedDevices">&mdash;</strong></div>
-                    <div><span>Failed</span><strong id="pushFailedDevices">&mdash;</strong></div>
-                    <div><span>Charges this month</span><strong id="pushCharges">&#8377;0.00</strong></div>
-                </div>
-                <p class="push-quota-note" id="pushQuotaNote">
-                    The free quota refills monthly only up to its cap; unused quota does not build above the limit.
-                </p>
-            </section>
 
             <section class="panel quick-panel">
                 <div class="panel-header">
@@ -207,7 +216,7 @@
 
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/dashboard.js?v=20261204-push1"></script>
+<script src="js/dashboard.js?v=20261216-compact1"></script>
 <script src="js/access-guard.js"></script>
 </body>
 </html>

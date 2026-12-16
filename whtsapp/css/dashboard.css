@@ -706,3 +706,25 @@ a {
         font-size: 19px;
     }
 }
+
+/* Compact dashboard financial summaries */
+.dashboard-compact-grid { grid-template-columns: repeat(2,minmax(0,1fr)); align-items: stretch; }
+.dashboard-compact-grid > .panel { min-width:0; margin:0; padding:16px 18px; }
+.dashboard-compact-grid > [hidden], .dashboard-load-error[hidden] { display:none !important; }
+.dashboard-compact-grid > .compact-push:last-child { grid-column:auto; }
+.dashboard-compact-grid:has(> .compact-meta[hidden]) { grid-template-columns: minmax(0,1fr); }
+.compact-meta .panel-header { flex-wrap:wrap; gap:8px; }
+.compact-meta-amount { font-size:26px; font-weight:700; margin-top:14px; overflow-wrap:anywhere; }
+.compact-meta-status { font-size:11px; line-height:1.45; color:#64748b; margin:4px 0 10px; }
+.compact-meta-link,.compact-wallet-link { font-size:12px; font-weight:600; color:#07885d; text-decoration:none; }
+.compact-meta-link:hover,.compact-wallet-link:hover { text-decoration:underline; }
+.compact-push .push-quota-line { margin-top:10px; padding:7px 10px; font-size:12px; }
+.compact-push .push-usage-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px 10px; margin-top:8px; }
+.compact-push .push-usage-grid > div { border:0; background:none; padding:2px 0; }
+.compact-push .push-usage-grid strong { font-size:13px; margin-top:2px; overflow-wrap:anywhere; }
+.compact-push .push-usage-grid > div:last-child { grid-column:auto; }
+.compact-push .push-quota-note { margin-top:5px; font-size:10px; }
+.dashboard-load-error { display:flex; gap:12px; align-items:center; justify-content:space-between; padding:10px 12px; margin-bottom:12px; border:1px solid #e5e7eb; border-radius:9px; background:white; font-size:13px; }
+.dashboard-load-error button { border:1px solid #d1d5db; border-radius:7px; background:white; padding:6px 12px; cursor:pointer; color:#07885d; font-weight:600; }
+@media(max-width:900px){.dashboard-compact-grid{grid-template-columns:1fr;}}
+@media(max-width:450px){.compact-push .push-usage-grid{grid-template-columns:repeat(2,minmax(0,1fr));}.compact-push .panel-header{flex-wrap:wrap;}.compact-meta-amount{font-size:22px;}}

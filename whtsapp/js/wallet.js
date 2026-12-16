@@ -153,12 +153,76 @@ async function loadRechargeHistory() {
     }
 }
 
+function renderMetaWallet(data) {
+    const panel = document.getElementById("metaWalletPanel");
+    const link = document.getElementById("metaBillingLink");
+    const label = document.getElementById("metaWalletWaba");
+    if (!panel || !link || !label) return;
+    panel.hidden = true;
+    link.removeAttribute("href");
+    label.textContent = "";
+    const meta = data && data.meta_billing;
+    if (!data || data.role !== "owner" || !meta || meta.balance_status !== "view_on_meta" ||
+        typeof meta.waba_id !== "string" || !/^[0-9]{5,32}$/.test(meta.waba_id)) return;
+    const url = new URL("https://business.facebook.com/latest/billing_hub/accounts/details/");
+    url.searchParams.set("asset_id", meta.waba_id);
+    if (typeof meta.business_id === "string" && /^[0-9]{5,32}$/.test(meta.business_id)) {
+        url.searchParams.set("business_id", meta.business_id);
+    }
+    label.textContent = meta.waba_id;
+    link.href = url.toString();
+    panel.hidden = false;
+    setupMetaEstimate(meta.waba_id);
+}
+
+let metaEstimateWaba = null;
+let metaEstimateBusy = false;
+function setupMetaEstimate(waba) {
+    metaEstimateWaba = waba;
+    document.getElementById("metaSaveBalance").onclick = () => refreshMetaEstimate(true);
+    document.getElementById("metaRefreshEstimate").onclick = () => refreshMetaEstimate(false);
+    refreshMetaEstimate(false);
+}
+
+function renderMetaEstimate(data) {
+    const put = (id, value) => { document.getElementById(id).textContent = value; };
+    const amount = (v) => typeof v === "string" && /^-?[0-9]+\.[0-9]{2}$/.test(v) ? "Rs. " + v : "Not available";
+    const date = (v) => Number.isFinite(v) ? new Date(v * 1000).toLocaleString() : "";
+    put("metaEstimateValue", data.status === "estimated" ? amount(data.estimated_balance) : "Not available");
+    put("metaReportedBalance", data.reported_balance ? amount(data.reported_balance) + " (" + date(data.reported_at) + ")" : "Not set");
+    put("metaEstimatedSpend", data.status === "estimated" ? amount(data.estimated_spend) : "Not available");
+    const messages = {needs_balance: "Enter the actual available funds shown in Meta, not the recharge amount.", rate_review_required: "Rate card review required. Check actual balance on Meta.", report_new_balance: "Report a fresh actual balance to continue estimating.", currency_not_supported: "Estimate currently supports INR accounts only.", rate_not_supported: "Some paid message categories or markets are not supported by this rate card.", analytics_revised: "Meta revised its analytics. Report a fresh actual balance.", retry_after_60_seconds: "Please wait 60 seconds and update the reported balance again."};
+    put("metaEstimateStatus", data.status === "estimated" ? (data.low_balance ? "Low estimated balance. " : "") + "Analytics snapshot: " + date(data.analytics_observed_at) + ". Approximate; verify on Meta." : messages[data.status] || "Estimate unavailable. Check actual funds on Meta or refresh later.");
+}
+
+async function refreshMetaEstimate(save) {
+    if (!metaEstimateWaba || metaEstimateBusy) return;
+    const waba = metaEstimateWaba, input = document.getElementById("metaReportedInput"), status = document.getElementById("metaEstimateStatus");
+    const amount = input.value.trim();
+    if (save && !/^[0-9]{1,8}(?:\.[0-9]{1,2})?$/.test(amount)) { status.textContent = "Enter a valid actual balance (up to two decimal places)."; return; }
+    metaEstimateBusy = true;
+    const buttons = [document.getElementById("metaSaveBalance"), document.getElementById("metaRefreshEstimate")];
+    buttons.forEach(x => x.disabled = true);
+    status.textContent = "Checking Meta analytics...";
+    try {
+        const options = {method: save ? "POST" : "GET", headers: {"Authorization": "Bearer " + token}, cache: "no-store"};
+        if (save) { options.headers["Content-Type"] = "application/json"; options.body = JSON.stringify({amount, waba_id:waba}); }
+        const response = await fetch(API_BASE + "/auth/meta-wallet-estimate", options);
+        if (!response.ok) throw new Error("Estimate unavailable");
+        const data = await response.json();
+        if (metaEstimateWaba !== waba || data.waba_id !== waba) throw new Error("Connection changed");
+        renderMetaEstimate(data);
+        if (save && data.status === "estimated") input.value = "";
+    } catch (_) { renderMetaEstimate({status:"unavailable"}); }
+    finally { metaEstimateBusy = false; buttons.forEach(x => x.disabled = false); }
+}
+
 async function loadWalletData() {
 
     try {
 
         const response = await fetch(
-            API_BASE + "/auth/me",
+            API_BASE + "/auth/me?meta_billing=true",
             {
                 headers: {
                     "Authorization": "Bearer " + token
@@ -171,6 +235,8 @@ async function loadWalletData() {
         }
 
         const data = await response.json();
+
+        renderMetaWallet(data);
 
         const clientName =
             data.client_name ||
@@ -203,17 +269,17 @@ async function loadWalletData() {
                 ? window.VBOTime.date(validTill)
                 : validTill || "Not set");
 
-        const textRate =
-            Number(pricing.text_message || 0);
-
-        const templateRate =
-            Number(pricing.template_message || 0);
-
-        document.getElementById("textMessageRate").textContent =
-            "₹" + textRate.toFixed(2);
-
+        const formatRate = value => {
+            if (value === null || value === undefined || value === "") return "—";
+            const rate = Number(value);
+            return Number.isFinite(rate) && rate >= 0 ? "₹" + rate.toFixed(2) : "—";
+        };
+        const textRate = formatRate(pricing.text_message_24h ?? pricing.text_message);
+        const marketingRate = formatRate(pricing.template_marketing ?? pricing.template_message);
+        const otherRate = formatRate(pricing.template_other ?? pricing.template_message);
+        document.getElementById("textMessageRate").textContent = textRate;
         document.getElementById("templateMessageRate").textContent =
-            "₹" + templateRate.toFixed(2);
+            marketingRate === otherRate ? marketingRate : marketingRate + " / " + otherRate;
 
         minimumRecharge =
             Number(recharge.minimum_amount || 0);
@@ -282,6 +348,7 @@ async function loadWalletData() {
 
     } catch (error) {
 
+        renderMetaWallet(null);
         console.error("WALLET LOAD ERROR:", error);
 
         document.getElementById("walletBalance").textContent =

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>VBO Connect - Wallet / Credits</title>
-    <link rel="stylesheet" href="css/wallet.css">
+    <link rel="stylesheet" href="css/wallet.css?v=20261216-meta-estimate1">
     <link rel="stylesheet" href="css/ui-improvements.css">
 </head>
 <body>
@@ -76,7 +76,7 @@
                     <div class="card-label">Template Message Rate</div>
                     <div class="rate-value" id="templateMessageRate">₹0.00</div>
                     <div class="rate-note">
-                        Per template message
+                        Marketing / Other templates
                     </div>
                 </div>
 
@@ -112,6 +112,31 @@
                     </div>
                 </div>
 
+            </div>
+
+            <div class="wallet-panel meta-wallet-panel" id="metaWalletPanel" hidden>
+                <div class="panel-header">
+                    <div>
+                        <h2>Meta Messaging Wallet</h2>
+                        <p>Meta messaging charges are separate from your VBO Connect wallet.</p>
+                    </div>
+                    <a id="metaBillingLink" class="recharge-button meta-wallet-link" target="_blank" rel="noopener noreferrer">Check Balance &amp; Recharge &#8599;</a>
+                </div>
+                <div class="meta-wallet-details">
+                    <div><span>Estimated funds (INR, before taxes/adjustments)</span><strong id="metaEstimateValue">Not set</strong></div>
+                    <div><span>Last owner-reported actual balance</span><strong id="metaReportedBalance">Not set</strong></div>
+                    <div><span>Estimated messaging spend since report</span><strong id="metaEstimatedSpend">&#8212;</strong></div>
+                    <p id="metaEstimateStatus" role="status">Report the actual available balance from Meta to start an estimate.</p>
+                    <div class="meta-estimate-controls">
+                        <label for="metaReportedInput">Actual available funds from Meta (INR)</label>
+                        <input id="metaReportedInput" type="number" min="0" max="99999999.99" step="0.01" inputmode="decimal" placeholder="Enter current balance" autocomplete="off">
+                        <button type="button" id="metaSaveBalance" class="recharge-button">Update reported balance</button>
+                        <button type="button" id="metaRefreshEstimate" class="recharge-button meta-estimate-secondary">Refresh estimate</button>
+                    </div>
+                    <p>Estimate uses changes in Meta's reported message volumes at India standard list rates. Taxes, discounts, analytics delay, refunds, top-ups and other Meta charges may differ. Update the reported balance after every recharge or adjustment. Not used for sending approval or VBO billing.</p>
+                    <div><span>WhatsApp account ID</span><strong id="metaWalletWaba">&#8212;</strong></div>
+                    <p>Sign in with your own authorized Meta account. Confirm the account ID before paying. UPI is available where Meta supports it. <a id="metaBillingHubLink" href="https://business.facebook.com/latest/billing_hub/accounts" target="_blank" rel="noopener noreferrer">Open Meta Billing Hub</a> if the direct link does not open.</p>
+                </div>
             </div>
 
             <div class="wallet-panel">
@@ -287,7 +312,7 @@
 <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/wallet.js"></script>
+<script src="js/wallet.js?v=20261216-meta-estimate1"></script>
 
 <script src="js/access-guard.js"></script>
 </body>
