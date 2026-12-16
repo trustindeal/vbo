@@ -44,7 +44,7 @@
 
     function syncControls() {
         const state = current || {};
-        const selected = Boolean(select.value);
+        const selected = Boolean(select.value); enable.textContent = state.pilot === true ? "Enable / renew sending (24h)" : state.pilot === false ? "Enable sending (until revoked)" : "Enable sending";
         select.disabled = busy || launched;
         refresh.disabled = busy || launched;
         ready.disabled = busy || launched || !state.eligible || location.origin !== "https://vbo.co.in";
@@ -77,9 +77,9 @@
 
     function show(state) {
         current = state;
-        const expiry = state.approval_expires_at
+        const expiry = state.prepaid_approval_valid !== true ? "not active" : state.approval_expires_at
             ? new Date(state.approval_expires_at * 1000).toLocaleString()
-            : "not active";
+            : (state.pilot === false ? "Active until revoked" : "Active (expiry unavailable)");
         const wallet = state.wallet_balance == null ? "unknown" : `₹${Number(state.wallet_balance).toFixed(2)}`;
         const connection = String(state.connection_state || "review required").replaceAll("_", " ");
         const subscription = String(state.subscription || "pending").replaceAll("_", " ");
@@ -293,7 +293,7 @@
     prepaid.addEventListener("change", syncControls);
     enable.addEventListener("click", async () => {
         const tenant = select.value;
-        if (prepaid.checked && await confirmAction(`Enable API sending for ${tenant} for up to 24 hours?`) && tenant === select.value && prepaid.checked) {
+        if (prepaid.checked && await confirmAction(`Enable API sending for ${tenant} ${current?.pilot === true ? "for up to 24 hours" : "until revoked"}?`) && tenant === select.value && prepaid.checked) {
             void run(async () => {
                 show(await api("sending", { tenant, enabled: true, prepaid_confirmed: true }));
                 document.dispatchEvent(new CustomEvent("vbo:clients-changed"));
