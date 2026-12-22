@@ -6,6 +6,7 @@
     <title>VBO Connect Admin</title>
     <link rel="stylesheet" href="css/admin.css?v=20261215-onboarding2">
     <link rel="stylesheet" href="css/ui-improvements.css">
+    <link rel="stylesheet" href="css/reonboard.css?v=1">
 </head>
 <body class="admin-shell">
 
@@ -301,6 +302,16 @@
                 </tr>
             </tbody>
         </table>
+    </div>
+<div class="ro-client" id="reonboardAdmin">
+        <div class="ro-heading"><h3>Coexistence re-onboarding requests</h3><button type="button" class="ro-button" id="reonboardAdminRefresh">Refresh</button></div>
+        <p id="reonboardAdminStatus" role="status" aria-live="polite" class="ro-muted"></p>
+        <div id="reonboardLinkPanel" class="ro-link-panel" hidden>
+            <label id="reonboardLinkLabel" for="reonboardLink"></label>
+            <input id="reonboardLink" type="text" readonly autocomplete="off">
+            <div class="ro-actions"><button id="reonboardCopy" class="ro-button ro-primary" type="button">Copy private link</button><button id="reonboardHideLink" class="ro-button" type="button">Hide link</button></div>
+        </div>
+        <div id="reonboardRequests"><p class="ro-muted">Loading requests...</p></div>
     </div>
 </section>
 
@@ -959,5 +970,6 @@ document.addEventListener("keydown", function(event) {
 </script>
 <script src="js/coexistence-guide.js?v=20261215-onboarding2"></script>
 <script src="js/coexistence-saas.js?v=20261217-approval1"></script>
+<script src="js/reonboard.js?v=1"></script>
 </body>
 </html>

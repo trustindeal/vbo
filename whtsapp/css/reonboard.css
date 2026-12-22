@@ -1,0 +1,25 @@
+.ro-button{display:inline-flex;align-items:center;justify-content:center;min-height:38px;border:1px solid #d0d8dd;border-radius:8px;padding:8px 13px;font:inherit;font-size:13px;font-weight:600;background:#fff;color:#24323d;cursor:pointer}
+.ro-button:disabled{opacity:.5;cursor:not-allowed}
+.ro-primary{background:#087e65;color:#fff;border-color:#087e65}
+.ro-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ro-muted{color:#64748b;font-size:12px;display:block}
+.ro-state{display:inline-block;padding:4px 8px;font-size:12px;border-radius:6px;background:#edf3f6;color:#334155;text-align:center}
+.ro-good{background:#dcfce7;color:#166534}
+.ro-notice{padding:10px;border-radius:7px;background:#f5f7f9;font-size:13px;color:#334155;overflow-wrap:anywhere}
+.ro-client{margin-top:16px;border-top:1px solid #e2e8f0;padding-top:12px}
+.ro-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ro-heading h3{font-size:16px;margin:0}
+.ro-request{margin-top:12px;padding:14px;border:1px solid #dde5ea;border-radius:10px;background:#fff}
+.ro-request-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.ro-request details{font-size:12px;color:#64748b;margin-top:9px}
+.ro-request details li{margin-top:4px}
+.ro-link-panel{padding:12px;border:1px solid #a7d6c6;background:#f0faf6;border-radius:8px;margin:12px 0}
+.ro-link-panel input{width:100%;box-sizing:border-box;padding:9px;border:1px solid #a7d6c6;border-radius:6px;margin-top:6px;color:#183b32;background:#fff;font:inherit;font-size:13px}
+.ro-landing{margin:0;min-height:100vh;box-sizing:border-box;padding:24px;display:grid;place-items:center;background:#eff4f3;font:15px/1.55 system-ui,sans-serif;color:#182b36}
+.ro-landing-card{width:min(100%,480px);box-sizing:border-box;background:#fff;padding:28px;border-radius:16px;box-shadow:0 8px 30px #142b3612}
+.ro-brand{font-weight:800;font-size:23px}
+.ro-brand span{color:#087e65}
+.ro-landing h1{font-size:25px;margin:20px 0 10px;line-height:1.2}
+.ro-identity{background:#e5f4ee;padding:10px;border-radius:8px;font-weight:600;overflow-wrap:anywhere}
+.ro-landing .ro-button{width:100%;min-height:44px}
+[hidden].ro-client,[hidden].ro-link-panel,[hidden].ro-identity{display:none!important}
