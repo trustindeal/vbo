@@ -303,6 +303,17 @@
             </tbody>
         </table>
     </div>
+<section class="ro-client" id="nativeOnboardAdmin">
+        <div class="ro-heading"><h3>Native Cloud API onboarding</h3><button type="button" class="ro-button" id="nativeOnboardRefresh">Refresh</button></div>
+        <p class="ro-muted">Authorize an existing Cloud API number using VBO Connect. Existing provider and sending remain unchanged.</p>
+        <div class="ro-actions"><select id="nativeOnboardClient" aria-label="Native client" class="ro-button"><option value="">Choose client</option></select><button type="button" class="ro-button ro-primary" id="nativeOnboardGenerate" disabled>Generate onboarding link</button></div>
+        <p id="nativeOnboardStatus" role="status" aria-live="polite" class="ro-muted"></p>
+        <div id="nativeOnboardLinkPanel" class="ro-link-panel" hidden>
+            <label for="nativeOnboardLink">Private one-time onboarding link</label><input type="text" readonly id="nativeOnboardLink" autocomplete="off">
+            <div class="ro-actions"><button type="button" id="nativeOnboardCopy" class="ro-button ro-primary">Copy private link</button><button type="button" id="nativeOnboardHide" class="ro-button">Hide link</button></div>
+        </div>
+        <div id="nativeOnboardRequests"></div>
+    </section>
 <div class="ro-client" id="reonboardAdmin">
         <div class="ro-heading"><h3>Coexistence re-onboarding requests</h3><button type="button" class="ro-button" id="reonboardAdminRefresh">Refresh</button></div>
         <p id="reonboardAdminStatus" role="status" aria-live="polite" class="ro-muted"></p>
@@ -971,5 +982,6 @@ document.addEventListener("keydown", function(event) {
 <script src="js/coexistence-guide.js?v=20261215-onboarding2"></script>
 <script src="js/coexistence-saas.js?v=20261217-approval1"></script>
 <script src="js/reonboard.js?v=1"></script>
+<script src="js/native-onboarding-admin.js?v=1"></script>
 </body>
 </html>
