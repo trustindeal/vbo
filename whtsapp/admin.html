@@ -7,6 +7,55 @@
     <link rel="stylesheet" href="css/admin.css?v=20261215-onboarding2">
     <link rel="stylesheet" href="css/ui-improvements.css">
     <link rel="stylesheet" href="css/reonboard.css?v=1">
+<style>
+.md-open .content > :is(.stats-grid,#adminAnalytics,#clients,#externalWebhookAdmin,#rechargeRequests,#adminSchedules),#mdDesk[hidden],#mdDesk [hidden],#mdCount[hidden]{display:none!important}
+#mdCount{margin-left:auto;padding:2px 7px;border-radius:12px;color:#063e34;background:#aff4d9;font-size:11px}
+#mdDesk{max-width:1120px;margin:0 auto;font:14px/1.5 system-ui,sans-serif;color:#13263b}
+#mdDesk *{box-sizing:border-box}
+#mdDesk :is(button,input,select){font-family:inherit;max-width:100%}
+#mdDesk :focus-visible{outline:3px solid #38b99e;outline-offset:2px}
+.md-head{display:flex;gap:8px;margin-bottom:20px}
+.md-head>div{display:flex;gap:4px;background:#e6edf2;padding:5px;border-radius:13px}
+#mdDesk .md-head button{background:none;color:#44586d;border:none;padding:11px 18px;font-size:14px;font-weight:600;border-radius:9px;cursor:pointer}
+#mdDesk .md-head [aria-pressed=true]{background:#fff;color:#006753;box-shadow:0 2px 6px #182c4520}
+.md-head b{display:inline-block;background:#d6e1eb;padding:1px 7px;margin-left:5px;border-radius:16px;font-size:11px}
+.md-head [aria-pressed=true] b{background:#cbf4e6}
+#mdDesk .ro-client{padding:24px;margin:0;background:white;border:1px solid #dde6ed;border-radius:18px;box-shadow:0 6px 24px #1b344707}
+#mdDesk h3{font-size:19px;letter-spacing:-.45px}
+#mdDesk .ro-muted{color:#586c80;line-height:1.65;margin:4px 0}
+#mdDesk .ro-client>p:empty{display:none}
+#mdDesk .ro-client>.ro-actions{margin:18px 0 8px}
+#mdDesk .ro-client>.ro-actions select{flex:1;min-width:0}
+#mdDesk .md-tools{margin-top:18px;border-top:1px solid #e6ecf1;padding-top:20px;scroll-margin-top:95px}
+.md-controls{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px}
+#mdDesk .md-controls>*{width:100%;min-width:0;padding:0 12px;border:1px solid #d5dee7;border-radius:9px;background:#f8fafc;color:#20354d;height:42px;font-size:13px}
+.md-summary,.md-pager{display:flex;align-items:center;justify-content:space-between;margin-top:10px;color:#54687a;font-size:12px}
+#mdDesk :is(.md-summary,.md-pager) button,#mdDesk .md-history{border:0;background:transparent;color:#00705c;cursor:pointer;font-size:13px;font-weight:600;padding:7px}
+#mdDesk .md-history{width:100%;margin-top:14px;padding:13px;background:#f2f7f8;border-radius:10px}
+#mdDesk .ro-request{padding:18px;border-radius:13px;overflow-wrap:anywhere;margin-top:10px}
+#mdDesk .ro-request-head{flex-wrap:wrap;font-size:16px}
+#mdDesk .ro-state{border-radius:20px;padding:5px 11px;background:#eaf2ff;color:#245395;font-weight:600}
+#mdDesk [data-state=Working] .ro-state{background:#dbf8eb;color:#006b4c}
+#mdDesk [data-state=Testing] .ro-state{background:#fff1cf;color:#894d00}
+#mdDesk :is([data-state=Failed],[data-state=Review],[data-state=Expired]) .ro-state{background:#fff0ef;color:#a13030}
+#mdDesk [data-state=Cancelled] .ro-state{background:#edf1f5;color:#465669}
+#mdDesk .ro-notice{margin:12px 0;padding:12px}
+#mdDesk .ro-request>button{margin:6px 6px 0 0}
+#mdDesk .ro-request>label{display:block;margin:10px 0}
+#mdDesk summary{cursor:pointer;padding:6px 0}
+#mdDesk button:enabled:hover{filter:brightness(.95);box-shadow:0 2px 5px #0f304418}
+#mdDesk button:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){
+#mdDesk .ro-client,#mdDesk .ro-request{padding:13px}
+.md-controls{grid-template-columns:1fr 1fr}
+.md-controls input{grid-column:1/-1}
+#mdDesk .md-controls>*{padding:0 6px;font-size:12px}
+#mdDesk .md-head button{padding:10px 6px;flex:1;font-size:13px}
+.md-head>div{width:100%}
+#mdDesk .ro-client>.ro-actions>*{flex-basis:100%!important}
+#mdDesk h3{font-size:16px}
+}
+</style>
 </head>
 <body class="admin-shell">
 
@@ -19,6 +68,7 @@
     <nav>
         <a class="nav-item active" href="admin.html">▣ <span>Dashboard</span></a>
         <a class="nav-item" href="#clients">◉ <span>Clients</span></a>
+        <a class="nav-item" id="mdNav" href="#meta-onboarding">◎ <span>Meta Onboarding</span><b id="mdCount" hidden></b></a>
         <a class="nav-item" href="#rechargeRequests">₹ <span>Recharge Requests</span></a>
         <a class="nav-item" href="#adminSchedules">⏱ <span>Schedules</span></a>
         <button type="button" class="nav-item">⚙ <span>Scheduler Settings</span></button>
@@ -46,6 +96,30 @@
 
     <section class="content">
 
+        <section id="mdDesk" hidden aria-label="Meta onboarding">
+<div class="md-head"><div role="group" aria-label="Connection type"><button id="mdNative">Native Cloud API <b>–</b></button><button id="mdCoex">Coexistence <b>–</b></button></div></div>
+<section class="ro-client" id="nativeOnboardAdmin">
+        <div class="ro-heading"><h3>Native Cloud API onboarding</h3><button type="button" class="ro-button" id="nativeOnboardRefresh">Refresh</button></div>
+        <p class="ro-muted">Authorize an existing Cloud API number using VBO Connect. Existing provider and sending remain unchanged.</p>
+        <div class="ro-actions"><select id="nativeOnboardClient" aria-label="Native client" class="ro-button"><option value="">Choose client</option></select><button type="button" class="ro-button ro-primary" id="nativeOnboardGenerate" disabled>Generate onboarding link</button></div>
+        <p id="nativeOnboardStatus" role="status" aria-live="polite" class="ro-muted"></p>
+        <div id="nativeOnboardLinkPanel" class="ro-link-panel" hidden>
+            <label for="nativeOnboardLink">Private one-time onboarding link</label><input type="text" readonly id="nativeOnboardLink" autocomplete="off">
+            <div class="ro-actions"><button type="button" id="nativeOnboardCopy" class="ro-button ro-primary">Copy private link</button><button type="button" id="nativeOnboardHide" class="ro-button">Hide link</button></div>
+        </div>
+        <div id="nativeOnboardRequests"></div>
+    </section>
+<div class="ro-client" id="reonboardAdmin">
+        <div class="ro-heading"><h3>Coexistence re-onboarding requests</h3><button type="button" class="ro-button" id="reonboardAdminRefresh">Refresh</button></div>
+        <p id="reonboardAdminStatus" role="status" aria-live="polite" class="ro-muted"></p>
+        <div id="reonboardLinkPanel" class="ro-link-panel" hidden>
+            <label id="reonboardLinkLabel" for="reonboardLink"></label>
+            <input id="reonboardLink" type="text" readonly autocomplete="off">
+            <div class="ro-actions"><button id="reonboardCopy" class="ro-button ro-primary" type="button">Copy private link</button><button id="reonboardHideLink" class="ro-button" type="button">Hide link</button></div>
+        </div>
+        <div id="reonboardRequests"><p class="ro-muted">Loading requests...</p></div>
+    </div>
+</section>
         <div class="stats-grid">
 
     <div class="stat-card">
@@ -302,27 +376,6 @@
                 </tr>
             </tbody>
         </table>
-    </div>
-<section class="ro-client" id="nativeOnboardAdmin">
-        <div class="ro-heading"><h3>Native Cloud API onboarding</h3><button type="button" class="ro-button" id="nativeOnboardRefresh">Refresh</button></div>
-        <p class="ro-muted">Authorize an existing Cloud API number using VBO Connect. Existing provider and sending remain unchanged.</p>
-        <div class="ro-actions"><select id="nativeOnboardClient" aria-label="Native client" class="ro-button"><option value="">Choose client</option></select><button type="button" class="ro-button ro-primary" id="nativeOnboardGenerate" disabled>Generate onboarding link</button></div>
-        <p id="nativeOnboardStatus" role="status" aria-live="polite" class="ro-muted"></p>
-        <div id="nativeOnboardLinkPanel" class="ro-link-panel" hidden>
-            <label for="nativeOnboardLink">Private one-time onboarding link</label><input type="text" readonly id="nativeOnboardLink" autocomplete="off">
-            <div class="ro-actions"><button type="button" id="nativeOnboardCopy" class="ro-button ro-primary">Copy private link</button><button type="button" id="nativeOnboardHide" class="ro-button">Hide link</button></div>
-        </div>
-        <div id="nativeOnboardRequests"></div>
-    </section>
-<div class="ro-client" id="reonboardAdmin">
-        <div class="ro-heading"><h3>Coexistence re-onboarding requests</h3><button type="button" class="ro-button" id="reonboardAdminRefresh">Refresh</button></div>
-        <p id="reonboardAdminStatus" role="status" aria-live="polite" class="ro-muted"></p>
-        <div id="reonboardLinkPanel" class="ro-link-panel" hidden>
-            <label id="reonboardLinkLabel" for="reonboardLink"></label>
-            <input id="reonboardLink" type="text" readonly autocomplete="off">
-            <div class="ro-actions"><button id="reonboardCopy" class="ro-button ro-primary" type="button">Copy private link</button><button id="reonboardHideLink" class="ro-button" type="button">Hide link</button></div>
-        </div>
-        <div id="reonboardRequests"><p class="ro-muted">Loading requests...</p></div>
     </div>
 </section>
 
@@ -981,7 +1034,8 @@ document.addEventListener("keydown", function(event) {
 </script>
 <script src="js/coexistence-guide.js?v=20261215-onboarding2"></script>
 <script src="js/coexistence-saas.js?v=20261217-approval1"></script>
-<script src="js/reonboard.js?v=1"></script>
-<script src="js/native-onboarding-admin.js?v=3"></script>
+<script src="js/reonboard.js?v=desk1"></script>
+<script src="js/native-onboarding-admin.js?v=desk1"></script>
+<script src="js/meta-desk.js?v=1"></script>
 </body>
 </html>
