@@ -36,7 +36,35 @@
             head.append(el("strong",r.tenant+" · +"+r.phone),el("span",labels[r.phase]||r.phase,"ro-state"));item.append(head);
             item.append(el("small","Created "+new Date(r.created*1000).toLocaleString(),"ro-muted"));
             if(r.phase==="link_ready")item.append(el("small","Expires "+new Date(r.expires*1000).toLocaleString(),"ro-muted"));
-            if(r.phase==="verified")item.append(el("p","Messaging account: "+r.waba_id+" · Phone ID: "+r.phone_number_id+". Credentials saved securely; no sending or routing activated.","ro-notice"));
+            if(r.phase==="verified"){
+                const a=r.activation||{};
+                const detail="Messaging account: "+r.waba_id+" · Phone ID: "+r.phone_number_id;
+                head.lastChild.textContent=a.review_required?"Review required":a.working?"Working":a.sending_enabled?"Testing required":a.subscription==="confirmed"?"Connected — sending locked":a.subscription==="pending"?"Subscription pending":"Authorized — activation pending";
+                item.append(el("p",detail,"ro-muted"));
+                function action(label,path,payload,question){
+                    const b=el("button",label,"ro-button");b.type="button";
+                    b.addEventListener("click",()=>{if(!question||confirm(question))void run(async()=>{await api(path,payload);await load();});});
+                    item.append(b);
+                }
+                if(a.review_required)item.append(el("p","Review the saved mapping before retrying. No automatic re-link.","ro-notice"));
+                else if(a.subscription!=="confirmed"){
+                    item.append(el("p","Activate VBO Connect only. Existing provider access remains unchanged; sending stays locked.","ro-notice"));
+                    action(a.subscription==="pending"?"Retry webhook verification":"Activate connection","activate",{id:r.id},"Activate this VBO Connect authorization without removing the existing provider?");
+                }else{
+                    item.append(el("p","Webhook confirmed · Wallet "+(a.wallet_ready?"ready":"not ready")+" · Inbound "+(a.incoming||0)+" · Delivered outbound "+(a.outgoing||0),"ro-notice"));
+                    if(a.approved)action("Disable sending","sending",{id:r.id,enabled:false},"Disable new VBO Connect sends?");
+                    if(!a.approved&&a.wallet_ready){
+                        const check=el("input");check.type="checkbox";
+                        const label=el("label");label.append(check,document.createTextNode(" I verified this VBO messaging account uses prepaid funds only (no credit line or automatic recharge)."));item.append(label);
+                        const enable=el("button","Enable sending (until revoked)","ro-button");enable.type="button";
+                        enable.addEventListener("click",()=>{if(!check.checked){status.textContent="Confirm Meta prepaid settings first.";return;}
+                            if(confirm("Enable sending on the verified VBO Connect messaging account until revoked?"))void run(async()=>{await api("sending",{id:r.id,enabled:true,prepaid_confirmed:true});await load();});});item.append(enable);
+                    }
+                    if(a.sending_enabled&&!a.working&&a.incoming>0&&a.outgoing>0)
+                        action("Mark Working","working",{id:r.id},"Confirm fresh two-way VBO message test and that the previous provider still works?");
+                    if(!a.working)item.append(el("small","After enabling, receive a fresh message and reply from VBO Inbox. Confirm delivery and the existing provider before marking Working.","ro-muted"));
+                }
+            }
             if(r.phase==="failed"){
                 item.append(el("p","Meta authorization not confirmed. Review the existing phone and permissions before issuing another link.","ro-notice"));
                 if(r.diagnostic)item.append(el("small",["stage","reason","meta_code","meta_subcode"].map(k=>r.diagnostic[k]!==undefined?k+": "+r.diagnostic[k]:"").filter(Boolean).join(" · "),"ro-muted"));
