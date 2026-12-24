@@ -130,7 +130,8 @@
             history.append(node("summary","Request history"));
             const historyList = node("ul");
             for (const event of row.history || []) historyList.append(node("li", event.state.replaceAll("_"," ") + " — " + new Date(event.at*1000).toLocaleString()));
-            history.append(historyList); item.append(history); list.append(item);
+            history.append(historyList); item.append(history); Object.assign(item.dataset,{tenant:row.tenant,phone:row.phone,created:row.created,updated:row.updated||row.created,phase:row.phase});
+            list.append(item);
         }
     }
     async function load() { display((await api("admin/requests",token)).requests || []); }

@@ -83,6 +83,7 @@
                 const b=el("button","Cancel request","ro-button");b.type="button";
                 b.addEventListener("click",async()=>{if(await ask("Cancel this request? This does not remove any Meta assets."))void run(async()=>{await api("cancel",{id:r.id});await load();});});item.append(b);
             }
+            Object.assign(item.dataset,{tenant:r.tenant,phone:r.phone,created:r.created,updated:r.updated||r.created,phase:r.phase});
             list.append(item);
         }
         controls();
