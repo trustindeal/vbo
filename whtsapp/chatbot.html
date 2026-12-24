@@ -77,6 +77,18 @@
                         <label class="bot-toggle-field"><input id="botEnabledInput" type="checkbox"> <span>Enable automatic replies</span></label>
                         <label class="bot-timeout-field"><span>Reply session timeout</span><span class="timeout-control"><input id="botTimeoutInput" type="number" min="5" max="43200" value="1440"><em>minutes</em></span></label>
                         <label class="bot-timeout-field"><span>Handoff timeout</span><span class="timeout-control"><input id="handoffTimeoutInput" type="number" min="5" max="43200" value="1440"><em>minutes</em></span></label>
+                        <div id="botExclusionPanel" hidden style="grid-column:1/-1;border-top:1px solid #e5e7eb;padding-top:14px">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                                <strong>Exclude contact groups</strong>
+                                <a href="contacts.html" style="color:#087e65;font-weight:600">Manage groups</a>
+                            </div>
+                            <p style="font-size:13px;margin:6px 0 10px;color:#64748b">Members of selected groups will not receive automatic bot replies. Inbox and manual messaging remain available.</p>
+                            <div id="botExclusionList" aria-label="Contact groups to exclude" style="max-height:225px;overflow:auto;border:1px solid #e5e7eb;border-radius:9px;padding:8px"></div>
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:8px">
+                                <small id="botExclusionStatus" role="status">Loading groups…</small>
+                                <button type="button" id="botExclusionRefresh" class="chatbot-primary-button" style="padding:6px 10px;min-height:32px;width:auto;background:#eef7f4;color:#087e65">Refresh</button>
+                            </div>
+                        </div>
                         <button type="button" id="saveBotSettings" class="chatbot-primary-button">Save settings</button>
                     </div>
                     <p>Only static published flows are currently supported.</p>
@@ -280,7 +292,7 @@
 
 <script src="js/vbonotif-popups.js"></script>
 <script src="js/ui-shell.js"></script>
-<script src="js/chatbot.js"></script>
+<script src="js/chatbot.js?v=bot-exclusion-r1"></script>
 <script src="js/access-guard.js"></script>
 </body>
 </html>

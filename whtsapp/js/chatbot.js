@@ -7,6 +7,9 @@
     let busy = false;
     let handoffTemplates = [];
     let handoffTemplatesLoaded = false;
+    let exclusionLoaded = false;
+    let exclusionAllowed = false;
+    let exclusionSaved = new Set();
 
     const el = id => document.getElementById(id);
 
@@ -171,8 +174,65 @@
             bot.enabled ? "Enabled" : "Disabled";
     }
 
+    function selectedExclusionGroups() {
+        return Array.from(el("botExclusionList").querySelectorAll("input[type=checkbox]:checked"), n => Number(n.value));
+    }
+
+    function exclusionStatus() {
+        const count = selectedExclusionGroups().length;
+        el("botExclusionStatus").textContent = count + (count === 1 ? " group selected" : " groups selected");
+    }
+
+    async function loadExclusionGroups(selection = exclusionSaved) {
+        const list = el("botExclusionList"), status = el("botExclusionStatus");
+        exclusionLoaded = false;
+        el("botExclusionRefresh").disabled = true;
+        list.replaceChildren();
+        status.textContent = "Loading groups…";
+        try {
+            const data = await api("/whatsapp/contact-groups", {cache: "no-store"});
+            if (!Array.isArray(data.groups)) throw new Error("Groups unavailable");
+            for (const group of data.groups) {
+                const id = Number(group.id);
+                if (!Number.isSafeInteger(id) || id <= 0) continue;
+                const label = document.createElement("label");
+                label.style.cssText = "display:flex;align-items:center;gap:10px;padding:7px 5px;cursor:pointer";
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.value = String(id);
+                checkbox.checked = selection.has(id);
+                checkbox.style.cssText = "width:17px;height:17px;accent-color:#087e65;flex:none";
+                checkbox.addEventListener("change", exclusionStatus);
+                const name = document.createElement("span");
+                name.textContent = String(group.group_name || "Contact group");
+                name.style.cssText = "flex:1;min-width:0;overflow-wrap:anywhere";
+                const size = document.createElement("small");
+                size.textContent = Number(group.member_count || 0) + " members";
+                size.style.cssText = "color:#64748b;white-space:nowrap";
+                label.append(checkbox, name, size);
+                list.append(label);
+            }
+            if (!list.children.length) list.textContent = "No contact groups yet. Create one in Contacts.";
+            exclusionLoaded = true;
+            exclusionStatus();
+        } catch (error) {
+            list.textContent = "Unable to load groups. Existing exclusions are unchanged.";
+            status.textContent = "Refresh to try again";
+        } finally {
+            el("botExclusionRefresh").disabled = false;
+        }
+    }
+    el("botExclusionRefresh").addEventListener("click", () => {
+        const selected = exclusionLoaded ? new Set(selectedExclusionGroups()) : exclusionSaved;
+        loadExclusionGroups(selected);
+    });
+
     async function loadBotSettings() {
-        const settings = await api("/whatsapp/bot/settings");
+        const settings = await api("/whatsapp/bot/settings", {cache: "no-store"});
+        exclusionAllowed = settings.can_manage_exclusions === true && Array.isArray(settings.excluded_group_ids);
+        exclusionSaved = new Set(exclusionAllowed ? settings.excluded_group_ids : []);
+        el("botExclusionPanel").hidden = !exclusionAllowed;
+        if (exclusionAllowed) await loadExclusionGroups();
         el("botEnabledInput").checked = settings.enabled === true;
         el("botTimeoutInput").value = Math.round(
             Number(settings.session_timeout_seconds || 86400) / 60
@@ -203,14 +263,19 @@
                     enabled,
                     mode: enabled ? "static" : null,
                     session_timeout_seconds: minutes * 60,
-                    handoff_timeout_seconds: handoffMinutes * 60
+                    handoff_timeout_seconds: handoffMinutes * 60,
+                    ...(exclusionAllowed && exclusionLoaded ? {excluded_group_ids: selectedExclusionGroups()} : {})
                 })
             });
+            if (exclusionAllowed && Array.isArray(settings.excluded_group_ids)) {
+                exclusionSaved = new Set(settings.excluded_group_ids);
+                if (exclusionLoaded) exclusionStatus();
+            }
             el("chatbotStatus").textContent = settings.enabled ? "Enabled" : "Disabled";
             el("chatbotMode").textContent = settings.mode || "Not configured";
             message("chatbotMessage", settings.enabled
-                ? "Static chatbot enabled. Only the published flow will reply."
-                : "Chatbot disabled. No automatic replies will be sent.");
+                ? "Settings saved. Published flow and exclusions are active."
+                : "Settings saved. Chatbot disabled; exclusions retained.");
         })
     );
 
@@ -243,7 +308,7 @@
         try {
             await action();
         } catch (error) {
-            message("flowMessage", error.message || "Something went wrong.", true);
+            message(buttonId === "saveBotSettings" ? "chatbotMessage" : "flowMessage", error.message || "Something went wrong.", true);
         } finally {
             busy = false;
             if (button) button.disabled = false;

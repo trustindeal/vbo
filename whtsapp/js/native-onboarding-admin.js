@@ -7,7 +7,17 @@
     const byId=id=>document.getElementById(id);
     const sel=byId("nativeOnboardClient"), status=byId("nativeOnboardStatus"), list=byId("nativeOnboardRequests");
     const gen=byId("nativeOnboardGenerate"), refresh=byId("nativeOnboardRefresh"), link=byId("nativeOnboardLink");
-    let clients=[], busy=false;
+    let clients=[], busy=false, asking=false;
+    async function ask(message) {
+        if (busy || asking) return false;
+        if (!window.VBOUI || typeof window.VBOUI.confirm !== "function") {
+            status.textContent="Confirmation dialog unavailable. Refresh and try again.";
+            return false;
+        }
+        asking=true;
+        try { return await window.VBOUI.confirm(message, {title:"VBO Connect",type:"info",confirmText:"Continue"}); }
+        finally { asking=false; }
+    }
     function el(tag,txt,cls){const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;}
     async function api(path,body){
         const headers={Authorization:"Bearer "+token};
@@ -43,7 +53,7 @@
                 item.append(el("p",detail,"ro-muted"));
                 function action(label,path,payload,question){
                     const b=el("button",label,"ro-button");b.type="button";
-                    b.addEventListener("click",()=>{if(!question||confirm(question))void run(async()=>{await api(path,payload);await load();});});
+                    b.addEventListener("click",async()=>{if(!question||await ask(question))void run(async()=>{await api(path,payload);await load();});});
                     item.append(b);
                 }
                 if(a.review_required)item.append(el("p","Review the saved mapping before retrying. No automatic re-link.","ro-notice"));
@@ -57,8 +67,8 @@
                         const check=el("input");check.type="checkbox";
                         const label=el("label");label.append(check,document.createTextNode(" I verified this VBO messaging account uses prepaid funds only (no credit line or automatic recharge)."));item.append(label);
                         const enable=el("button","Enable sending (until revoked)","ro-button");enable.type="button";
-                        enable.addEventListener("click",()=>{if(!check.checked){status.textContent="Confirm Meta prepaid settings first.";return;}
-                            if(confirm("Enable sending on the verified VBO Connect messaging account until revoked?"))void run(async()=>{await api("sending",{id:r.id,enabled:true,prepaid_confirmed:true});await load();});});item.append(enable);
+                        enable.addEventListener("click",async()=>{if(!check.checked){status.textContent="Confirm Meta prepaid settings first.";return;}
+                            if(await ask("Enable sending on the verified VBO Connect messaging account until revoked?"))void run(async()=>{await api("sending",{id:r.id,enabled:true,prepaid_confirmed:true});await load();});});item.append(enable);
                     }
                     if(a.sending_enabled&&!a.working&&a.incoming>0&&a.outgoing>0)
                         action("Mark Working","working",{id:r.id},"Confirm fresh two-way VBO message test and that the previous provider still works?");
@@ -71,7 +81,7 @@
             }
             if(["link_ready","expired","failed"].includes(r.phase)){
                 const b=el("button","Cancel request","ro-button");b.type="button";
-                b.addEventListener("click",()=>{if(confirm("Cancel this request? This does not remove any Meta assets."))void run(async()=>{await api("cancel",{id:r.id});await load();});});item.append(b);
+                b.addEventListener("click",async()=>{if(await ask("Cancel this request? This does not remove any Meta assets."))void run(async()=>{await api("cancel",{id:r.id});await load();});});item.append(b);
             }
             list.append(item);
         }
@@ -80,9 +90,9 @@
     async function load(){show(await api("requests"));}
     async function run(task){if(busy)return;busy=true;controls();status.textContent="Please wait…";try{await task();status.textContent="Ready.";}catch(e){status.textContent=e.message;}finally{busy=false;controls();}}
     sel.addEventListener("change",controls);refresh.addEventListener("click",()=>void run(load));
-    gen.addEventListener("click",()=>{
+    gen.addEventListener("click",async()=>{
         const c=clients.find(c=>c.tenant===sel.value);
-        if(!c||!confirm("Generate one-time Native authorization link for "+c.tenant+" · +"+c.phone+"?"))return;
+        if(!c||!await ask("Generate one-time Native authorization link for "+c.tenant+" · +"+c.phone+"?"))return;
         void run(async()=>{
             const r=await api("generate",{tenant:c.tenant,phone:c.phone});
             link.value=r.link;
