@@ -111,9 +111,9 @@ function renderContacts(contacts) {
                 </div>
                 <div class="contact-number">${escapeHtml(waId)}</div>
                 <div>
-                    <button type="button" class="dnd-toggle ${isDnd ? "is-dnd" : "is-allowed"}"
+                    <button type="button" ${contact.kw20_locked ? 'disabled' : ''} class="dnd-toggle ${isDnd ? "is-dnd" : "is-allowed"}"
                         data-contact-id="${id}" data-enable="${isDnd ? "0" : "1"}"
-                        title="${isDnd ? "Allow marketing messages" : "Stop marketing messages"}">
+                        title="${contact.kw20_locked ? 'Only the customer can resume with START' : isDnd ? "Allow marketing messages" : "Stop marketing messages"}">
                         ${isDnd ? "DND" : "Allowed"}
                     </button>
                 </div>
@@ -121,6 +121,7 @@ function renderContacts(contacts) {
                     <small>${historyCount ? `${historyCount} message${historyCount === 1 ? "" : "s"}` : "No history"}</small>
                 </div>
                 <div class="contact-action">
+                    ${contact.kw20_history?.length ? '<button type="button" class="kw20-history" data-id="'+id+'">DND history</button>' : ''}
                     <button type="button" class="edit-contact" data-contact-id="${id}">Edit</button>
                     <button type="button" class="open-chat" data-wa-id="${escapeHtml(waId)}">Chat</button>
                     <button type="button" class="delete-contact" data-contact-id="${id}">Delete</button>
@@ -132,6 +133,11 @@ function renderContacts(contacts) {
         const id = Number(event.currentTarget.dataset.contactId);
         if (event.currentTarget.checked) selectedContactIds.add(id); else selectedContactIds.delete(id);
         updateSelectionUi(getVisibleContacts());
+    }));
+    container.querySelectorAll(".kw20-history").forEach(el=>el.addEventListener("click",()=>{
+        const items=contacts.find(c=>Number(c.id)===Number(el.dataset.id))?.kw20_history || [];
+        const lines=items.map(i=>String(i.at).replace(/[^0-9 :_-]/g,"")+" UTC  "+(i.action==="stop"?"STOP":"START")+" ("+(i.channel==="text"?"text":"button")+")");
+        showContactAlert(lines.join("\n"),{title:"WhatsApp preferences · latest 20"});
     }));
     container.querySelectorAll(".edit-contact").forEach(button =>
         button.addEventListener("click", () => openContactEditor(Number(button.dataset.contactId))));
