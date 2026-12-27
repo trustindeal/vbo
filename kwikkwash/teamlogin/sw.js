@@ -1,4 +1,4 @@
-const CACHE_NAME = "kwikkwash-team-shell-v4";
+const CACHE_NAME = "kwikkwash-team-shell-v5-kw09";
 const APP_PATH = "/kwikkwash/teamlogin/";
 const APP_SHELL = [
   APP_PATH,
@@ -6,10 +6,10 @@ const APP_SHELL = [
   `${APP_PATH}styles.css`,
   `${APP_PATH}app.js?v=kw08a`,
   `${APP_PATH}offline.html`,
-  `${APP_PATH}manifest.webmanifest`,
-  `${APP_PATH}assets/kwikkwash-team-192.png`,
-  `${APP_PATH}assets/kwikkwash-team-512.png`,
-  `${APP_PATH}assets/kwikkwash-team-maskable-512.png`,
+  `${APP_PATH}manifest.webmanifest?v=kw09`,
+  `${APP_PATH}assets/kwikkwash-team-192.png?v=kw09`,
+  `${APP_PATH}assets/kwikkwash-team-512.png?v=kw09`,
+  `${APP_PATH}assets/kwikkwash-team-maskable-512.png?v=kw09`,
 ];
 
 self.addEventListener("install", (event) => {
