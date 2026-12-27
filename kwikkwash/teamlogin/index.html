@@ -13,7 +13,7 @@
   <link rel="icon" href="./assets/kwikkwash-team-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./assets/kwikkwash-team-192.png">
   <link rel="stylesheet" href="./styles.css">
-  <script src="./app.js?v=kw08" defer></script>
+  <script src="./app.js?v=kw08a" defer></script>
 </head>
 <body>
   <main class="shell">
@@ -24,9 +24,20 @@
       <p class="intro">Secure access for authorised team members.</p>
 
       <div class="actions">
-        <a href="https://app4.vbo.co.in/kwikkwash/staff/" class="install-button" style="text-decoration:none;justify-content:center">Continue to staff login</a>
+        <a id="staff-login" class="install-button" href="https://app4.vbo.co.in/kwikkwash/staff/" style="background:#fff;color:#102a43;border:1px solid #c6d4e1;box-shadow:none;text-decoration:none">
+          <span>Staff Login</span>
+        </a>
+        <button id="install-button" class="install-button" type="button">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M5 17v2a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-2"/></svg>
+          <span>Install Kwikkwash Team</span>
+        </button>
       </div>
-      <p id="status" class="status" role="status" aria-live="polite">Opening your workspace…</p>
+
+      <p id="status" class="status" role="status" aria-live="polite">Sign in with the User ID and password provided by your admin.</p>
+      <div id="install-help" class="install-help" hidden>
+        <strong>Install from your browser</strong>
+        <span>Open the browser menu and choose <b>Install app</b> or <b>Add to Home screen</b>.</span>
+      </div>
     </section>
   </main>
 </body>

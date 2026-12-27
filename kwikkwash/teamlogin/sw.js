@@ -1,10 +1,10 @@
-const CACHE_NAME = "kwikkwash-team-shell-v3";
+const CACHE_NAME = "kwikkwash-team-shell-v4";
 const APP_PATH = "/kwikkwash/teamlogin/";
 const APP_SHELL = [
   APP_PATH,
   `${APP_PATH}index.html`,
   `${APP_PATH}styles.css`,
-  `${APP_PATH}app.js?v=kw08`,
+  `${APP_PATH}app.js?v=kw08a`,
   `${APP_PATH}offline.html`,
   `${APP_PATH}manifest.webmanifest`,
   `${APP_PATH}assets/kwikkwash-team-192.png`,
