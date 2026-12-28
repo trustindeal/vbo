@@ -24,8 +24,8 @@ self.addEventListener("push", (event) => {
 
     const title = payload.title || "New WhatsApp message";
     const body = payload.body || "";
-    const iconUrl = payload.icon || "icon/vbo-favicon-192.png";
-    const badgeUrl = payload.badge || "icon/vbo-favicon-48.png";
+    const iconUrl = payload.icon || "icon/connect-r2-192.png";
+    const badgeUrl = payload.badge || "icon/connect-r2-48.png";
     const data = payload.data || {};
 
     const options = {

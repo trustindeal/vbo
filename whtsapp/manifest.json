@@ -1,4 +1,4 @@
-﻿{
+{
     "name": "VBO Connect — WhatsApp Messaging Platform",
     "short_name": "VBO Connect",
     "description": "Multi-client WhatsApp messaging, inbox and automation platform.",
@@ -10,38 +10,42 @@
     "theme_color": "#25D366",
     "lang": "en",
     "dir": "ltr",
-    "categories": ["business", "productivity", "communication"],
+    "categories": [
+        "business",
+        "productivity",
+        "communication"
+    ],
     "icons": [
         {
-            "src": "icon/vbo-favicon-32.png",
+            "src": "icon/connect-r2-32.png",
             "sizes": "32x32",
             "type": "image/png"
         },
         {
-            "src": "icon/vbo-favicon-48.png",
+            "src": "icon/connect-r2-48.png",
             "sizes": "48x48",
             "type": "image/png"
         },
         {
-            "src": "icon/vbo-favicon-192.png",
+            "src": "icon/connect-r2-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icon/vbo-favicon-192.png",
+            "src": "icon/connect-r2-mask-192.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
-            "src": "icon/vbo-favicon-512.png",
+            "src": "icon/connect-r2-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "any"
         },
         {
-            "src": "icon/vbo-favicon-512.png",
+            "src": "icon/connect-r2-mask-512.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
@@ -53,14 +57,26 @@
             "short_name": "Inbox",
             "description": "Open WhatsApp Inbox",
             "url": "inbox.html",
-            "icons": [{ "src": "icon/vbo-favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [
+                {
+                    "src": "icon/connect-r2-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
         },
         {
             "name": "Send Message",
             "short_name": "Send",
             "description": "Send a WhatsApp message",
             "url": "send-message.html",
-            "icons": [{ "src": "icon/vbo-favicon-192.png", "sizes": "192x192", "type": "image/png" }]
+            "icons": [
+                {
+                    "src": "icon/connect-r2-192.png",
+                    "sizes": "192x192",
+                    "type": "image/png"
+                }
+            ]
         }
     ]
 }
