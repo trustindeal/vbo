@@ -2471,3 +2471,15 @@ body.inbox-page .inbox-menu .push-toggle-wrap-menu .push-toggle-slider {
 .inbox-reply-bar-close:hover { color: #333; }
 /* Reply moved to 3-dot menu - hide hover button */
 .message-reply-btn { display: none !important; }
+
+/* Phone inbox: the visible pane owns all space below the top bar. */
+@media (max-width:800px){
+ body.inbox-page,body.inbox-page .app{min-height:0;height:100vh;height:100dvh;overflow:hidden}
+ body.inbox-page .main{height:100vh;height:100dvh;height:var(--vc-visible,100dvh);min-height:0;overflow:hidden}
+ body.inbox-page .inbox{margin:0!important;min-height:0;flex:1 1 0%;overflow:hidden;flex-direction:column}
+ body.inbox-page .inbox>.conversation-list,body.inbox-page .inbox>.chat-area{max-height:none;min-height:0;flex:1 1 0%;width:100%;border-bottom:0}
+ body.inbox-page .inbox-search,body.inbox-page .message-box{flex-shrink:0}
+ body.inbox-page .contacts,body.inbox-page .messages{min-height:0;overflow-y:auto;overscroll-behavior-y:contain}
+ body.inbox-page .inbox-search input,body.inbox-page #messageInput{font-size:16px}
+ body.inbox-page .message-box{padding-bottom:max(10px,env(safe-area-inset-bottom))!important}
+}
