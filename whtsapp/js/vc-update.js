@@ -1,7 +1,7 @@
 // VBO Connect release client. No credentials, user data or subscriptions are stored.
 (()=>{
 'use strict';
-const version='20261228.1-9d5fa60cff', page=location.pathname.split('/').pop()||'index.html';
+const version='20261228.2-4be523ed08', page=location.pathname.split('/').pop()||'index.html';
 if(!('serviceWorker' in navigator)||window.top!==window.self||window.__vcUpdater)return;
 window.__vcUpdater=version;
 const sw=navigator.serviceWorker,base=new URL('./',location.href);
