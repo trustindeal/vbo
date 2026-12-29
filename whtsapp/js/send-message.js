@@ -1785,42 +1785,7 @@ async function sendMessage() {
                 parameters = await getTemplateParameters(selectedTemplate);
             }
 
-            const response = await fetch(
-                API_BASE + "/whatsapp/inbox/schedule",
-                {
-                    method: "POST",
-                    headers: {
-                        "Authorization": "Bearer " + token,
-                        "Content-Type": "application/json"
-                    },
-                    body: JSON.stringify({
-                        recipients: recipients,
-                        group_id: groupId ? Number(groupId) : null,
-                        message: message,
-                        template_id: selectedTemplate
-                            ? Number(selectedTemplate.id)
-                            : null,
-                        parameters: parameters,
-                        scheduled_at: scheduleDate + "T" + scheduleSlot
-                    })
-                }
-            );
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(
-                    data.detail?.message ||
-                    data.detail ||
-                    "Message could not be scheduled."
-                );
-            }
-
-            showStatus(
-                "Scheduled successfully. 2-hour slot reserved.",
-                "success"
-            );
-
+            await queueCampaign({recipients,group_id:groupId?Number(groupId):null,message,template_id:selectedTemplate?Number(selectedTemplate.id):null,parameters,scheduled_at:scheduleDate+"T"+scheduleSlot});
             input.value = "";
             updateCharge();
 
@@ -1968,6 +1933,10 @@ async function sendMessage() {
             }
 
 
+            if(currentMode!=="single"){
+                await queueCampaign({recipients,template_id:Number(selectedTemplate.id),parameters,scheduled_at:""},mediaFile,mediaDigest);
+                return;
+            }
             let sentCount = 0;
             let failedCount = 0;
             let lastError = "";
@@ -2180,6 +2149,12 @@ async function sendMessage() {
             };
         }
 
+        if(endpoint.endsWith("/send-bulk")){
+            await queueCampaign({...payload,scheduled_at:""});
+            input.value="";
+            updateCharge();
+            return;
+        }
         const client = localStorage.getItem("vbonotif_client");
         if (!client) throw new Error("Client identity unavailable; sign in again.");
         normalPendingKey = await stablePendingKey("vbo-text-pending:", [
@@ -2325,6 +2300,9 @@ function formatScheduleDate(value) {
 
 function scheduleStatusLabel(status) {
     const value = String(status || "").toLowerCase();
+    if (value === "held") return "Held · old schedule";
+    if (value === "paused") return "Paused";
+    if (value === "cancelled") return "Cancelled";
     if (value === "completed") return "Completed";
     if (value === "partial") return "Partial";
     if (value === "failed") return "Failed";
@@ -2334,7 +2312,7 @@ function scheduleStatusLabel(status) {
 }
 
 function isScheduleHistory(item) {
-    return ["completed", "partial", "failed"].includes(
+    return ["completed", "partial", "failed", "cancelled", "held"].includes(
         String(item.status || "").toLowerCase()
     );
 }
@@ -2362,7 +2340,7 @@ function renderScheduleHistory() {
         const sent = Number(item.sent_count || 0);
         const failed = Number(item.failed_count || 0);
         const message = String(item.message_text || "").trim();
-        const canDelete = !isScheduleHistory(item) && status !== "running";
+        const canDelete = !item.managed && !isScheduleHistory(item) && status !== "running";
 
         return `
             <div class="schedule-history-item">
@@ -2674,3 +2652,23 @@ setupScheduleHistory();
 loadClientInfo();
 loadGroups();
 loadTemplates();
+
+async function queueCampaign(data,file=null,digest=''){
+ const client=localStorage.getItem('vbonotif_client');
+ if(!client||token!==localStorage.getItem('vbonotif_token'))throw Error('Sign in again.');
+ const key=await stablePendingKey('vq1:',[client,data,digest]);
+ const request_id=localStorage.getItem(key)||crypto.randomUUID();
+ localStorage.setItem(key,request_id);
+ const form=new FormData();
+ form.append('payload',JSON.stringify({...data,request_id}));
+ if(file)form.append('file',file,file.name);
+ let res,result;
+ try{
+  res=await fetch(API_BASE+'/whatsapp/inbox/campaigns',{method:'POST',headers:{Authorization:'Bearer '+token},body:form,signal:AbortSignal.timeout(90000)});
+  result=await res.json();
+ }catch{throw Error('Submission unconfirmed. Check progress or retry the same selection.')}
+ if(!res.ok||!result.success)throw Error(typeof result.detail==='string'?result.detail:'Campaign could not be queued.');
+ localStorage.removeItem(key);
+ showStatus('Campaign #'+result.schedule_id+(result.replay?' already queued.':' queued. You can leave this page.'),'success');
+ window.dispatchEvent(new Event('vq-refresh'));
+}
