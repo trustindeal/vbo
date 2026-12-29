@@ -2292,9 +2292,62 @@ async function sendMessage() {
 
 let allSchedules = [];
 let activeScheduleTab = "upcoming";
+let watchedJob=0;
+let queueChoice=false;
+const vqInfo = new Map();
+function jobData(item){return vqInfo.get(Number(item.id)) || (item.managed && item.due!=null?item:null)}
+function instantJob(item){return Number(jobData(item)?.instant)===1}
+function updateQueueTabs(){
+ const tabs=document.querySelector('.schedule-history-tabs');
+ if(!tabs || tabs.querySelector('[data-schedule-tab="now"]'))return;
+ const title=document.querySelector('.schedule-history-header h3');
+ const sub=document.querySelector('.schedule-history-header p');
+ if(title)title.textContent='Message History';
+ if(sub)sub.textContent='Current sends, scheduled messages and past activity.';
+ const now=document.createElement('button');
+ now.type='button';now.className='schedule-history-tab';
+ now.dataset.scheduleTab='now';now.textContent='Send Now';
+ tabs.prepend(now);
+ const scheduled=tabs.querySelector('[data-schedule-tab="upcoming"]');
+ if(scheduled)scheduled.textContent='Scheduled';
+ tabs.style.flexWrap='wrap';
+}
+function switchQueueTab(tab){
+ activeScheduleTab=tab;
+ document.querySelectorAll('.schedule-history-tab').forEach(b=>b.classList.toggle('active',b.dataset.scheduleTab===tab));
+ renderScheduleHistory();
+}
+function historyGroup(item){
+ if(isScheduleHistory(item))return 'history';
+ if(instantJob(item))return 'now';
+ if(item.managed&&!jobData(item))return 'unknown';
+ return 'upcoming';
+}
+function jobStamp(item){
+ const job=jobData(item);
+ if(job?.instant)return 'Send Now · #'+Number(item.id)+' · '+formatScheduleDate(Number(job.due)*1000)+' IST';
+ if(job?.due)return formatScheduleDate(Number(job.due)*1000)+' IST';
+ if(item.managed){
+   const created=item.created_at&&window.VBOTime?window.VBOTime.dateTimeFull(item.created_at):'';
+   return '#'+Number(item.id)+(created?' · Created '+created+' IST':'');
+ }
+ return formatScheduleDate(item.scheduled_at)+' IST';
+}
+function jobStatus(item){
+ const job=jobData(item);
+ if(job && ['running','pending'].includes(item.status) && (job.instant || job.due<=Date.now()/1000)){
+   if(job.pressure===2)return 'Waiting for capacity';
+   return item.status==='running'?'Sending':'Queued';
+ }
+ return scheduleStatusLabel(item.status);
+}
 
 function formatScheduleDate(value) {
     if (!value) return "—";
+    // Only scheduled_at uses server-local wall time. Inbox timestamps remain UTC.
+    if(typeof value==='string' && /^\d{4}-\d\d-\d\d[T ]\d\d:\d\d(?::\d\d(?:\.\d+)?)?$/.test(value)){
+        value=value.replace(' ','T')+'+05:30';
+    }
     return window.VBOTime ? window.VBOTime.dateTimeFull(value) : String(value);
 }
 
@@ -2321,19 +2374,23 @@ function renderScheduleHistory() {
     const container = document.getElementById("scheduleHistoryList");
     if (!container) return;
 
-    const filtered = allSchedules.filter(function(item) {
-        return activeScheduleTab === "history"
-            ? isScheduleHistory(item)
-            : !isScheduleHistory(item);
+    const unknown=allSchedules.filter(j=>historyGroup(j)==='unknown');
+    const extra=historyError?'<div class="empty-state">'+historyError+'</div>':unknown.length && activeScheduleTab!=='history'?'<div class="schedule-history-meta" style="padding:8px 14px">Checking queue status…</div>':'';
+    let filtered = allSchedules.filter(function(item) {
+        return historyGroup(item)===activeScheduleTab;
     });
 
+    if(activeScheduleTab==='history'){
+        const cursor=historyStack[historyStack.length-1];
+        filtered=filtered.filter(j=>!cursor||j.id<cursor).sort((a,b)=>b.id-a.id).slice(0,10);
+    }
     if (!filtered.length) {
-        container.innerHTML =
-            '<div class="empty-state">No schedules found.</div>';
+        container.innerHTML = extra ||
+            '<div class="empty-state">'+(activeScheduleTab==='now'?'No active Send Now jobs.':activeScheduleTab==='history'?'No past activity.':'No upcoming schedules.')+'</div>';
         return;
     }
 
-    container.innerHTML = filtered.map(function(item) {
+    container.innerHTML = extra + filtered.map(function(item) {
         const status = String(item.status || "pending").toLowerCase();
         const statusClass = "status-" + status;
         const total = Number(item.total_recipients || 0);
@@ -2347,21 +2404,23 @@ function renderScheduleHistory() {
                 <div class="schedule-history-main">
                     <div class="schedule-history-title-row">
                         <strong>${escapeHtml(item.message_type === "template" ? "Template Message" : (message || "WhatsApp Message"))}</strong>
-                        <span class="schedule-status ${statusClass}">${scheduleStatusLabel(status)}</span>
+                        <span class="schedule-status ${statusClass}">${jobStatus(item)}</span>
                     </div>
                     <div class="schedule-history-meta">
-                        <span>🕒 ${formatScheduleDate(item.scheduled_at)}</span>
+                        <span>🕒 ${escapeHtml(jobStamp(item))}</span>
                         <span>👥 ${total} recipients</span>
-                        <span>✓ ${sent} sent</span>
+                        <span>✓ ${sent} accepted</span>
                         <span>✕ ${failed} failed</span>
                     </div>
                     ${item.error_message ? `<div class="schedule-history-error">${escapeHtml(item.error_message)}</div>` : ""}
                 </div>
+                ${vqHistoryActions(item)}
                 ${canDelete ? `<button type="button" class="schedule-delete-button" data-schedule-id="${Number(item.id)}">Delete</button>` : ""}
             </div>
         `;
     }).join("");
 
+    if(activeScheduleTab==='history')container.insertAdjacentHTML('beforeend',historyNav());
     container.querySelectorAll(".schedule-delete-button").forEach(function(button) {
         button.addEventListener("click", function() {
             deleteSchedule(Number(button.dataset.scheduleId));
@@ -2378,39 +2437,82 @@ function escapeHtml(value) {
         .replace(/'/g, "&#039;");
 }
 
-async function loadScheduleHistory() {
-    const container = document.getElementById("scheduleHistoryList");
-    if (container) {
-        container.innerHTML = '<div class="empty-state">Loading schedules...</div>';
-    }
-
-    try {
-        const response = await fetch(
-            API_BASE + "/whatsapp/inbox/schedules",
-            {
-                headers: {
-                    "Authorization": "Bearer " + token
-                }
-            }
-        );
-
-        const data = await response.json();
-        if (!response.ok) {
-            throw new Error(data.detail || "Unable to load schedules.");
-        }
-
-        allSchedules = Array.isArray(data.schedules)
-            ? data.schedules
-            : [];
-
-        renderScheduleHistory();
-    } catch (error) {
-        console.error("SCHEDULE HISTORY ERROR:", error);
-        if (container) {
-            container.innerHTML =
-                '<div class="empty-state">Unable to load schedule history.</div>';
-        }
-    }
+let historyStack=[0],historyNext=null,historyRequest=0,historyBusy=false,historyError='';
+function historyNav(){
+ const page=historyStack.length;
+ if(page===1&&!historyNext)return '';
+ return '<nav class="vq-pager" aria-label="Message history pages">'+
+ '<button type="button" data-page="prev" '+(page===1||historyBusy?'disabled':'')+'>‹ Previous</button>'+
+ '<span aria-live="polite">Page '+page+'</span>'+
+ '<button type="button" data-page="next" '+(!historyNext||historyBusy?'disabled':'')+'>Next ›</button></nav>';
+}
+function setupPager(){
+ const box=document.getElementById('scheduleHistoryList');
+ if(!box)return;
+ const sheet=document.createElement('style');
+ sheet.textContent=`
+ #scheduleHistoryList{max-height:clamp(260px,55vh,560px);overflow-y:auto;overflow-x:hidden;scrollbar-gutter:stable}
+ #scheduleHistoryList .schedule-history-item{min-width:0}
+ #scheduleHistoryList .schedule-history-main{max-width:100%}
+ #scheduleHistoryList .schedule-history-meta{flex-wrap:wrap}
+ #scheduleHistoryList .schedule-history-meta span{overflow-wrap:anywhere}
+ #scheduleHistoryList .vq-pager{position:sticky;bottom:0;display:flex;align-items:center;justify-content:space-between;gap:5px;border-top:1px solid #e3e7ec;padding:7px 12px;color:#536173;font-size:12px;background:white;flex-wrap:wrap}
+ #scheduleHistoryList .vq-pager button{background:white;color:#176d49;border:1px solid #dae5df;font-weight:600;border-radius:7px;font-size:12px;padding:8px 12px;cursor:pointer}
+ #scheduleHistoryList .vq-pager button:disabled{color:#87948e;cursor:default;background:#f8faf9}
+ #scheduleHistoryList .vq-pager button:not(:disabled):hover{background:#ecfdf3}
+ @media(max-width:600px){#scheduleHistoryList .vq-pager{padding:5px 6px}#scheduleHistoryList .vq-pager button{padding:6px 8px;min-height:40px}#scheduleHistoryList .schedule-history-item{padding:12px}}
+ `;
+ document.head.append(sheet);
+ box.addEventListener('click',e=>{
+  const nav=e.target.closest('button[data-page]');
+  if(!nav||historyBusy||nav.disabled)return;
+  if(nav.dataset.page==='prev'&&historyStack.length>1)loadScheduleHistory(historyStack.slice(0,-1),true);
+  if(nav.dataset.page==='next'&&historyNext)loadScheduleHistory([...historyStack,historyNext],true);
+ });
+}
+async function loadScheduleHistory(stack=historyStack,reset=false) {
+ const box=document.getElementById('scheduleHistoryList');
+ const req=++historyRequest;
+ const cursor=stack[stack.length-1];
+ historyBusy=true;historyError='';
+ if(box){
+  box.setAttribute('aria-busy','true');
+  if(!allSchedules.length)box.innerHTML='<div class="empty-state">Loading messages…</div>';
+  box.querySelectorAll('button[data-page]').forEach(b=>b.disabled=true);
+ }
+ try{
+  const r=await fetch(API_BASE+'/whatsapp/inbox/schedules?history_before='+cursor,{
+    headers:{Authorization:'Bearer '+token},cache:'no-store',signal:AbortSignal.timeout(12000)
+  });
+  const data=await r.json();
+  if(req!==historyRequest||token!==localStorage.getItem('vbonotif_token'))return;
+  if(!r.ok||!Array.isArray(data.schedules))throw Error();
+  let items=data.schedules,next=data.next_before;
+  if(data.page_size!==10){
+   // Older API during a staggered rollout.
+   const past=items.filter(isScheduleHistory).filter(j=>!cursor||j.id<cursor).sort((a,b)=>b.id-a.id);
+   next=past.length>10?past[9].id:null;
+   items=items.filter(j=>!isScheduleHistory(j)).concat(past.slice(0,10));
+  }
+  if(cursor&&!items.some(isScheduleHistory))return loadScheduleHistory([0],true);
+  historyStack=stack;historyNext=next;
+  allSchedules=items;
+  for(const item of items){
+    const job=jobData(item);
+    if(job&&!isScheduleHistory(item)&&isScheduleHistory(job))
+      Object.assign(item,{status:job.status,sent_count:job.sent_count,failed_count:job.failed_count});
+  }
+  if(reset&&box)box.scrollTop=0;
+ }catch(err){
+  if(req===historyRequest)historyError='Could not refresh messages. Try Refresh again.';
+ }finally{
+  if(req===historyRequest){
+   historyBusy=false;
+   if(box)box.removeAttribute('aria-busy');
+   if(token===localStorage.getItem('vbonotif_token'))renderScheduleHistory();
+   else if(box)box.replaceChildren();
+  }
+ }
 }
 
 async function deleteSchedule(scheduleId) {
@@ -2447,8 +2549,13 @@ async function deleteSchedule(scheduleId) {
 }
 
 function setupScheduleHistory() {
+    updateQueueTabs();
+    setupPager();
     document.querySelectorAll(".schedule-history-tab").forEach(function(tab) {
         tab.addEventListener("click", function() {
+            queueChoice=true;watchedJob=0;
+            const box=document.getElementById('scheduleHistoryList');
+            if(box)box.scrollTop=0;
             activeScheduleTab = tab.dataset.scheduleTab || "upcoming";
             document.querySelectorAll(".schedule-history-tab").forEach(function(item) {
                 item.classList.toggle("active", item === tab);
@@ -2459,7 +2566,7 @@ function setupScheduleHistory() {
 
     document.getElementById("refreshScheduleHistory")?.addEventListener(
         "click",
-        loadScheduleHistory
+        ()=>{loadScheduleHistory([0],true);window.dispatchEvent(new Event('vq-refresh'))}
     );
 
     loadScheduleHistory();
@@ -2669,6 +2776,167 @@ async function queueCampaign(data,file=null,digest=''){
  }catch{throw Error('Submission unconfirmed. Check progress or retry the same selection.')}
  if(!res.ok||!result.success)throw Error(typeof result.detail==='string'?result.detail:'Campaign could not be queued.');
  localStorage.removeItem(key);
- showStatus('Campaign #'+result.schedule_id+(result.replay?' already queued.':' queued. You can leave this page.'),'success');
+ const banner=document.getElementById('messageStatus');
+ if(data.scheduled_at||result.replay){
+  showStatus('Campaign #'+result.schedule_id+(result.replay?' already queued.':' scheduled.'),'success');
+  const msg=banner?.textContent;
+  setTimeout(()=>{if(banner&&banner.textContent===msg)banner.classList.add('hidden')},3500);
+ }else if(banner)banner.classList.add('hidden');
+ queueChoice=true;
+ watchedJob=data.scheduled_at?0:Number(result.schedule_id);
+ switchQueueTab(data.scheduled_at?'upcoming':'now');
+ loadScheduleHistory();
  window.dispatchEvent(new Event('vq-refresh'));
 }
+
+// Campaigns belong to Send Message only. Paused and future jobs use Schedule History.
+const vqVisibleIds=new Set();
+function vqSending(j){
+ return j.status==='running' && j.pressure!==2 && j.due<=Date.now()/1000;
+}
+function vqActions(id,status){
+ const action=status==='paused'?'resume':'pause';
+ return '<div class="vq-actions" data-vq="'+Number(id)+'"><button type="button" data-action="'+action+'">'+(action==='pause'?'Pause':'Resume')+'</button><button type="button" data-action="cancel">Cancel</button></div>';
+}
+function vqHistoryActions(item){
+ if(!item.managed || (vqVisibleIds.has(Number(item.id)) && !document.getElementById("vq-inline")?.hidden) || isScheduleHistory(item))return '';
+ return vqActions(item.id,item.status);
+}
+function vqProgress(j){
+ const total=Number(j.total_recipients),done=Number(j.sent_count)+Number(j.failed_count)+Number(j.skips||0)+Number(j.uncertain||0);
+ const pct=Math.min(100,Math.floor(100*done/Math.max(1,total)));
+ const stats=['Accepted '+j.sent_count,'Pending '+Math.max(0,total-done),'Failed '+j.failed_count];
+ if(j.delivered!=null)stats.push('Delivered '+j.delivered);
+ if(j.delivery_failed)stats.push('Delivery failed '+j.delivery_failed);
+ if(j.skips)stats.push('Skipped '+j.skips);
+ if(j.uncertain)stats.push('Review '+j.uncertain);
+ return '<div class="vq-row"><div class="vq-content"><div class="vq-line"><strong>Sending messages <span>#'+Number(j.id)+'</span></strong><b>'+done+' / '+total+' &nbsp; '+pct+'%</b></div>'+
+ '<div class="vq-track" role="progressbar" aria-label="Messages processed" aria-valuenow="'+pct+'" aria-valuemin="0" aria-valuemax="100"><i style="width:'+pct+'%"></i></div>'+
+ '<div class="vq-stats">'+stats.map(s=>'<span>'+escapeHtml(s)+'</span>').join('')+(j.pressure===1?'<span>Reduced speed</span>':'')+'</div></div>'+vqActions(j.id,j.status)+'</div>';
+}
+(function(){
+ const footer=document.querySelector('.send-panel .send-footer');
+ if(!footer||!token)return;
+ const panel=document.createElement('section');
+ panel.id='vq-inline';panel.hidden=true;panel.setAttribute('aria-label','Active sends');
+ footer.after(panel);
+ const style=document.createElement('style');
+ style.textContent=`
+ #vq-inline[hidden]{display:none!important}
+ #vq-inline{margin:12px 0 0;min-width:0;width:100%;font-variant-numeric:tabular-nums}
+ #vq-inline .vq-row{display:flex;align-items:center;gap:16px;padding:10px 0 2px;border-top:1px solid #e3e9e7;flex-wrap:wrap}
+ #vq-inline .vq-row+.vq-row{margin-top:10px}
+ #vq-inline .vq-content{flex:1 1 300px;min-width:0;max-width:100%}
+ #vq-inline .vq-line,#vq-inline .vq-stats,.send-panel .vq-actions{display:flex;align-items:center;flex-wrap:wrap}
+ #vq-inline .vq-line{justify-content:space-between;gap:4px 10px;font-size:13px;color:#176d49}
+ #vq-inline .vq-line strong span{color:#64748b;font-weight:400;font-size:12px}
+ #vq-inline .vq-line b{font-size:12px;white-space:nowrap}
+ #vq-inline .vq-track{background:#dcefe6;height:5px;overflow:hidden;border-radius:8px;margin:7px 0 6px}
+ #vq-inline .vq-track i{display:block;height:100%;border-radius:inherit;background:var(--vbo-primary,#0d9b62)}
+ #vq-inline .vq-stats{gap:3px 12px;color:#526071;font-size:12px;line-height:1.4}
+ .send-panel .vq-actions{gap:6px;max-width:100%}
+ .send-panel .vq-actions button{font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;color:#176d49;background:#fff;min-height:34px;padding:6px 12px;border-radius:7px;border:1px solid #d4e3dc;cursor:pointer}
+ .send-panel .vq-actions button[data-action="cancel"],.send-panel .vq-actions button[data-action="confirm"]{color:#ad3535;border-color:#efdbdb}
+ .send-panel .vq-actions button:hover{background:#f4f8f6}
+ .send-panel .vq-actions button:disabled{opacity:.55;cursor:wait}
+ @media(max-width:600px){
+ #vq-inline .vq-row{gap:6px;flex-direction:column;align-items:stretch}
+ #vq-inline .vq-content{flex:none;width:100%}
+ #vq-inline .vq-actions{justify-content:flex-end}
+ .send-panel .vq-actions button{min-height:40px;padding:7px 13px}
+ #vq-inline .vq-stats{gap:2px 9px}
+ }`;
+ document.head.append(style);
+ const url=API_BASE+'/whatsapp/inbox/campaigns',headers={Authorization:'Bearer '+token};
+ let seq=0,timer,busy=false,signature='',refreshAt=0,confirmId=0,confirmTimer;
+ const valid=()=>localStorage.getItem('vbonotif_token')===token;
+ const hide=()=>{panel.hidden=true;panel.replaceChildren();delete panel.dataset.last};
+ function confirmation(id,keep=false){
+  if(!keep)clearTimeout(confirmTimer);confirmId=id;
+  for(const bar of document.querySelectorAll('.send-panel .vq-actions')){
+   const b=bar.querySelector('[data-action="cancel"],[data-action="confirm"]');
+   if(!b)continue;
+   const on=Number(bar.dataset.vq)===id;
+   b.dataset.action=on?'confirm':'cancel';b.textContent=on?'Confirm cancel':'Cancel';
+  }
+  if(id&&!keep)confirmTimer=setTimeout(()=>confirmation(0),6000);
+ }
+ function render(jobs){
+  const finished=jobs.some(j=>isScheduleHistory(j)&&vqInfo.has(j.id)&&!isScheduleHistory(vqInfo.get(j.id)));
+  vqInfo.clear();
+  for(const j of jobs)vqInfo.set(Number(j.id),j);
+  const freshIds=new Set(jobs.map(j=>Number(j.id)));
+  const stale=allSchedules.filter(j=>j.managed&&!isScheduleHistory(j)&&!freshIds.has(Number(j.id)));
+  if(!historyBusy && stale.length && Date.now()>refreshAt){
+    refreshAt=Date.now()+20000;
+    for(const j of stale)vqInfo.delete(Number(j.id));
+    loadScheduleHistory();
+  }
+  const running=jobs.filter(vqSending);
+  vqVisibleIds.clear();for(const j of running)vqVisibleIds.add(j.id);
+  const markup=running.map(vqProgress).join('');
+  if(panel.dataset.last!==markup){
+   const focus=document.activeElement;
+   const action=panel.contains(focus)?focus.dataset.action:null;
+   const id=action?focus.parentElement.dataset.vq:null;
+   panel.innerHTML=markup;panel.dataset.last=markup;
+   if(confirmId)confirmation(confirmId,true);
+   if(action)panel.querySelector('[data-vq="'+id+'"] [data-action="'+action+'"]')?.focus({preventScroll:true});
+  }
+  panel.hidden=!running.length;
+  for(const row of allSchedules)row.vqInline=false;
+  const history=new Map(allSchedules.map(s=>[Number(s.id),s]));
+  let missing=false;
+  for(const j of jobs){
+   const row=history.get(j.id);
+   if(!row){if(!isScheduleHistory(j))missing=true;continue}
+   Object.assign(row,{vqInline:vqSending(j),status:j.status,sent_count:j.sent_count,failed_count:j.failed_count,error_message:j.error_message,managed:true});
+   if(j.pressure===2&&j.status==='running')row.error_message='Waiting for server capacity. Sending will resume automatically.';
+  }
+  const next=JSON.stringify(jobs.map(j=>[j.id,j.status,j.sent_count,j.failed_count,j.pressure]));
+  const watched=jobs.find(j=>j.id===watchedJob);
+  if(watched && isScheduleHistory(watched)){
+    watchedJob=0;
+    switchQueueTab('history');
+    loadScheduleHistory([0],true);
+  }
+  if(!queueChoice && !signature && jobs.some(j=>j.instant&&['pending','running','paused'].includes(j.status)))switchQueueTab('now');
+  if(next!==signature){signature=next;if(activeScheduleTab!=='history')renderScheduleHistory();if(confirmId)confirmation(confirmId,true)}
+  if(finished&&!historyBusy&&historyStack.length===1)loadScheduleHistory();
+  if(!historyBusy&&missing&&Date.now()>refreshAt){refreshAt=Date.now()+3000;loadScheduleHistory()}
+ }
+ async function poll(){
+  clearTimeout(timer);
+  const mine=++seq;
+  if(!valid()||document.hidden){hide();delete panel.dataset.last;return}
+  let wait=15000;
+  try{
+   const r=await fetch(url,{headers,cache:'no-store',signal:AbortSignal.timeout(10000)});
+   if(!r.ok)throw Error();
+   const {jobs}=await r.json();
+   if(mine!==seq||!valid())return;
+   render(jobs);
+   if(jobs.some(j=>['pending','running'].includes(j.status)&&j.due<=Date.now()/1000+16))wait=3000;
+   if(jobs.some(j=>j.status==='pending'&&j.instant&&Date.now()/1000-j.due<4))wait=800;
+  }catch{
+   if(mine===seq){hide();const box=document.getElementById('scheduleHistoryList');if(box&&allSchedules.some(i=>historyGroup(i)==='unknown'))box.textContent='Queue status unavailable. Refresh before sending again.';signature="";if(allSchedules.some(j=>j.vqInline)){allSchedules.forEach(j=>j.vqInline=false);renderScheduleHistory()}wait=6000}
+  }finally{if(mine===seq&&valid())timer=setTimeout(poll,wait)}
+ }
+ footer.parentElement.addEventListener('click',async e=>{
+  const btn=e.target.closest('.vq-actions button');
+  if(!btn||busy||!valid())return;
+  const id=Number(btn.parentElement.dataset.vq),action=btn.dataset.action;
+  if(action==='cancel'){confirmation(id);return}
+  if(action==='confirm'&&confirmId!==id)return;
+  confirmation(0);busy=true;btn.disabled=true;
+  try{
+   const r=await fetch(url+'/'+id+'/'+(action==='confirm'?'cancel':action),{method:'POST',headers,signal:AbortSignal.timeout(15000)});
+   if(!r.ok){const data=await r.json();throw Error(typeof data.detail==='string'?data.detail:'Check campaign status.')}
+  }catch(err){showStatus(err.message||'Check campaign status.','error')}
+  finally{btn.disabled=false;busy=false;await poll()}
+ });
+ window.addEventListener('vq-refresh',poll);
+ window.addEventListener('storage',poll);
+ document.addEventListener('visibilitychange',poll);
+ poll();
+})();
