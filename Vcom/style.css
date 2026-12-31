@@ -24,3 +24,11 @@ button:disabled{background:#607587;cursor:not-allowed}
 button:enabled:hover{background:#006c63}
 footer{text-align:center;margin-top:24px;font-size:13px}
 @media(max-width:720px){aside{display:none}.card{display:block}.panel{padding:30px 24px;min-height:0}main{max-width:470px}.brand{justify-content:center}.brand img{width:50px;height:50px}h1{font-size:30px}}
+[hidden]{display:none!important}
+#links{display:flex;flex-wrap:wrap;gap:10px 20px;margin-top:18px}
+#links button{background:none;color:#046965;margin:0;padding:6px 0;width:auto;font-size:14px}
+#links button:hover{text-decoration:underline}
+input{font-size:16px;background:white}
+#message{overflow-wrap:anywhere}
+#code{letter-spacing:3px}
+button:focus-visible,input:focus-visible{outline:3px solid #15b9a6;outline-offset:3px}
