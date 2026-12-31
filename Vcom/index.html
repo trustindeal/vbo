@@ -7,7 +7,7 @@
 <title>Sign in | V COM</title>
 <link rel="icon" href="./vcom.png">
 <link rel="stylesheet" href="./style.css?v=2">
-<script src="./auth-r2.js" defer></script>
+<script src="./auth-mobile.js" defer></script>
 </head>
 <body>
 <main>
@@ -19,8 +19,7 @@
 <div role="status" aria-live="polite"><span id="status">Checking connection</span>
 <h1 id="heading">Sign in</h1><p id="message">Connecting to V COM…</p></div>
 <form id="fields" hidden>
-<label id="user">V COM User ID<input id="uid" autocomplete="username" maxlength="40" placeholder="Enter your User ID"></label>
-<label id="mobile">WhatsApp mobile number (+91)<input id="phone" type="tel" inputmode="numeric" autocomplete="tel-national" maxlength="10" pattern="[6-9][0-9]{9}" placeholder="10-digit mobile number"></label>
+<label id="mobile"><span id="phoneLabel">Registered mobile number (+91)</span><input id="phone" type="tel" inputmode="tel" autocomplete="username" maxlength="18" placeholder="10-digit mobile number" required></label>
 <label id="verify">WhatsApp code<input id="code" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" autocomplete="one-time-code" placeholder="6-digit code"></label>
 <label id="pass"><span id="passlabel">Password</span><input id="password" type="password" maxlength="128" autocomplete="current-password"></label>
 <button id="go">Sign in</button>
