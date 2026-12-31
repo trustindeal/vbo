@@ -1,0 +1,26 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f2f6f8;color:#0b2845;font:16px/1.5 "Segoe UI",Arial,sans-serif;min-height:100vh;min-height:100svh;display:grid;place-items:center}
+main{width:min(940px,92vw);padding:28px 0}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:20px;font-size:29px;letter-spacing:-1px}
+img{mix-blend-mode:multiply}
+.card{display:grid;grid-template-columns:44% 1fr;overflow:hidden;border-radius:24px;background:white;box-shadow:0 20px 65px #09294112}
+aside{background:linear-gradient(140deg,#0b2949,#09374c);position:relative;overflow:hidden;color:white;padding:48px 38px}
+aside p{font-size:clamp(26px,3vw,36px);font-weight:600;letter-spacing:-1.2px;line-height:1.22;margin:0;position:relative;z-index:1;text-wrap:balance}
+.chart{position:absolute;inset:auto 0 0;height:49%;display:flex;align-items:end;gap:3%;padding:0 7%;background:repeating-linear-gradient(0deg,#ffffff0e 0 1px,transparent 1px 23%)}
+i{height:18%;flex:1;background:linear-gradient(#16cdb4,#0d676f44);border-radius:7px 7px 0 0}
+i:nth-child(2){height:34%}i:nth-child(3){height:28%}i:nth-child(4){height:52%}i:nth-child(5){height:45%}i:nth-child(6){height:69%}i:last-child{height:93%}
+.panel{padding:48px clamp(30px,5vw,66px);min-height:490px;align-content:center}
+#status{font-size:13px;display:flex;align-items:center;gap:8px;color:#526578;font-weight:600}
+#status:before{content:"";width:9px;height:9px;border-radius:50%;background:#8092a4}
+body[data-state=online] #status:before{background:#009c82}
+body[data-state=error] #status:before{background:#cb7121}
+h1{font-size:34px;letter-spacing:-1px;line-height:1.15;margin:20px 0 8px}
+.panel p,footer{font-size:15px;color:#516579;margin:0}
+label{display:block;font-weight:600;font-size:14px;margin-top:20px}
+input,button{font:inherit;width:100%;border-radius:10px;padding:13px 15px}
+input{display:block;margin-top:6px;font-weight:400;border:1px solid #dbe3e9;background:#f6f9fb;opacity:1}
+button{background:#0b3852;color:white;border:0;margin-top:26px;font-weight:600;cursor:pointer}
+button:disabled{background:#607587;cursor:not-allowed}
+button:enabled:hover{background:#006c63}
+footer{text-align:center;margin-top:24px;font-size:13px}
+@media(max-width:720px){aside{display:none}.card{display:block}.panel{padding:30px 24px;min-height:0}main{max-width:470px}.brand{justify-content:center}.brand img{width:50px;height:50px}h1{font-size:30px}}

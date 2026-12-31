@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src https://app5.vbo.co.in; form-action 'none'; base-uri 'none'">
+<title>Sign in | V COM</title>
+<link rel="icon" href="./vcom.png">
+<link rel="stylesheet" href="./style.css">
+<script src="./status.js" defer></script>
+</head>
+<body>
+<main>
+<section class="brand"><img src="./vcom.png" width="62" height="62" alt=""><strong>V COM</strong></section>
+<div class="card">
+<aside><p>Complete Business Management &amp; Accounting Platform</p>
+<div class="chart" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></aside>
+<section class="panel">
+<div role="status" aria-live="polite"><span id="status">Checking connection</span>
+<h1 id="heading">Sign in</h1><p id="message">Connecting to V COM…</p></div>
+<div id="fields" inert>
+<label>VBO User ID<input disabled placeholder="Enter your user ID"></label>
+<label>Password<input disabled type="password" placeholder="Enter your password"></label>
+<button disabled>Sign in</button>
+</div>
+<button id="retry" hidden>Try again</button>
+<noscript>Enable JavaScript to check server availability.</noscript>
+</section></div>
+<footer>V COM &nbsp;·&nbsp; VBO Organiser</footer>
+</main></body></html>
