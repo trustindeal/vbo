@@ -1,0 +1,27 @@
+#desk{background:white;border-radius:22px;box-shadow:0 20px 65px #09294112;overflow:hidden;overflow-wrap:anywhere}
+#desk .inside,#desk>.row,#desk .note{padding-inline:clamp(20px,5vw,46px)}
+#desk .inside{padding-block:24px 40px}
+#desk>.row{padding-block:13px}
+#desk header{background:linear-gradient(115deg,#0b2845,#07545d);padding:34px clamp(20px,5vw,46px);color:#fff}
+#desk h1{margin:10px 0;font-size:clamp(26px,5vw,36px)}
+#desk h2{font-size:19px;margin:26px 0 8px}
+#desk h2:first-child{margin-top:0}
+#desk p{margin:0;line-height:1.55}
+#desk small{display:block;color:#587084;font-size:14px}
+#desk header small{letter-spacing:2px;font-size:12px;color:#72efda;font-weight:700}
+#desk header p{color:#d4e7eb}
+#desk .choices,#desk .row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#desk .row{justify-content:space-between}
+#desk .line{padding:16px 0;border-top:1px solid #e0ebef}
+#desk button{margin:0;width:auto;padding:11px 18px;font-size:15px;color:#0a4053;background:#edf5f6}
+#desk button.primary{background:#00776a;color:white}
+#desk button.plain{background:white;padding:7px 0}
+#desk button.danger{color:#912c33;background:#fff2ef}
+#desk button:hover{filter:brightness(.93);text-decoration:underline}
+#desk form{display:flex;gap:14px;align-items:end;flex-wrap:wrap;margin:12px 0}
+#desk form label{margin:0;flex:1;min-width:min(260px,100%)}
+#desk form button{min-height:52px}
+#desk .note:not(:empty){padding-block:12px;color:#07565a;background:#e7f9f6}
+#desk .hint{color:#526578;margin:14px 0}
+#desk[aria-busy] button{opacity:.66;cursor:progress}
+@media(max-width:540px){#desk .choices button,#desk form button{width:100%}#desk .choices{width:100%}}
